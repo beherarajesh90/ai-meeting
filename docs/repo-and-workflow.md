@@ -9,7 +9,7 @@ Labels: Proposed means drafted here and open to change. Verify means check curre
 One monorepo (Agreed).
 
 ```text
-plusone/
+quorum/
   android/              Gradle project (see android guide)
   backend/              FastAPI app and migrations
   agents/               LiveKit agent workers and the orchestrator
