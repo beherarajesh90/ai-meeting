@@ -11,6 +11,6 @@ Start here. Each fact lives in one file, and the others link to it.
 | [Android guide](android-guide.md) | Android developer. |
 | [Backend guide](backend-guide.md) | Backend developer. |
 
-The original vision is in `claude_handoff_ai_meeting_platform.md` at the project root. The design doc lists every place it differs from the handoff.
+The original vision is in [claude_handoff_ai_meeting_platform.md](claude_handoff_ai_meeting_platform.md). The design doc lists every place it differs from the handoff.
 
-Status: all of this is a draft. Nothing is built, and the repository does not exist yet. Items marked Proposed are open to change in review, and items marked Verify need checking against official docs before building.
+Status: the docs are a draft. The repository and its folder layout exist, and no application code is written yet. Items marked Proposed are open to change in review, and items marked Verify need checking against official docs before building.
