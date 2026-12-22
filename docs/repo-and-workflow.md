@@ -1,6 +1,6 @@
 # Repo and workflow
 
-How the repository is laid out, how the two of you work in it, and how to run everything locally. Product and architecture are in the [design doc](superpowers/specs/2026-12-22-ai-meeting-platform-design.md). Everything here is a plan. No repo, CI or compose file exists yet.
+How the repository is laid out, how the two of you work in it, and how to run everything locally. Product and architecture are in the [design doc](superpowers/specs/2026-12-22-ai-meeting-platform-design.md). The repo exists. CI and the compose file do not exist yet.
 
 Labels: Proposed means drafted here and open to change. Verify means check current docs before relying on it.
 
@@ -9,7 +9,7 @@ Labels: Proposed means drafted here and open to change. Verify means check curre
 One monorepo (Agreed).
 
 ```text
-ai-meeting/
+plusone/
   android/              Gradle project (see android guide)
   backend/              FastAPI app and migrations
   agents/               LiveKit agent workers and the orchestrator

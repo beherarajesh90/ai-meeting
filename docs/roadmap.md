@@ -35,7 +35,7 @@ Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push
 ## M0: Repo, tooling and contracts skeleton
 
 ### Both
-- [x] Create the Git repo and the GitHub remote (`beherarajesh90/ai-meeting`)
+- [x] Create the Git repo and the GitHub remote (`beherarajesh90/plusone`)
 - [x] Add `.gitignore`, `.gitattributes`, `.editorconfig`, a README and the folder layout with per-folder READMEs
 - [x] Add `CODEOWNERS` with both developers on every path, and the pull request template
 - [x] Turn on branch protection for `main`: one approval, code owner review, no force pushes, squash merge only

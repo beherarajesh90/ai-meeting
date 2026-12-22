@@ -1,6 +1,6 @@
-# AI meeting platform
+# plusone
 
-An Android video meeting app where people can invite AI agents into a live call. The agents join as visible participants, listen, answer when addressed, hand work to each other, and ask a human for approval before they act. It is a portfolio project for two developers, one on Android and one on the backend and agents.
+An AI-native Android video meeting app where people can invite AI agents into a live call. The agents join as visible participants, listen, answer when addressed, hand work to each other, and ask a human for approval before they act. It is a portfolio project for two developers, one on Android and one on the backend and agents.
 
 Status: early. Milestones M0 and M1 are in progress. Read the docs before changing anything.
 
