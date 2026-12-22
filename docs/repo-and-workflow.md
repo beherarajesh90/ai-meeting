@@ -1,6 +1,6 @@
 # Repo and workflow
 
-How the repository is laid out, how the two of you work in it, and how to run everything locally. Product and architecture are in the [design doc](superpowers/specs/2026-12-22-ai-meeting-platform-design.md). Everything here is a plan. No repo, CI or compose file exists yet.
+How the repository is laid out, how the two of you work in it, and how to run everything locally. Product and architecture are in the [design doc](superpowers/specs/2026-12-22-ai-meeting-platform-design.md). The repo exists. CI and the compose file do not exist yet.
 
 Labels: Proposed means drafted here and open to change. Verify means check current docs before relying on it.
 
@@ -9,7 +9,7 @@ Labels: Proposed means drafted here and open to change. Verify means check curre
 One monorepo (Agreed).
 
 ```text
-ai-meeting/
+quorum/
   android/              Gradle project (see android guide)
   backend/              FastAPI app and migrations
   agents/               LiveKit agent workers and the orchestrator
@@ -179,7 +179,7 @@ If this passes, milestone M2 is mostly unblocked on the Android side before the 
 ## 7. Working agreement (Proposed)
 
 - A 15-minute sync twice a week and a written note after each, in `docs/decisions/` when a choice was made.
-- Each milestone has an Android column and a backend column in the [roadmap](roadmap.md). Pull the next card from your column, and use the joint acceptance step as the integration test.
+- Each milestone in the [roadmap](roadmap.md) has an Android list and a backend list of tick boxes. Take the next open item from your list, tick it in the pull request that finishes it, and use the acceptance test as the integration test.
 - If you are blocked on the other side, use a fake (see both guides) instead of waiting, and raise the contract question the same day.
 - Do not change an agreed decision without a short note saying why, as the handoff already asks.
 - Review the other person's pull requests within one working day.
