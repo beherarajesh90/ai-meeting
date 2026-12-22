@@ -6,7 +6,7 @@ Start here. Each fact lives in one file, and the others link to it.
 |---|---|
 | [Design doc](superpowers/specs/2026-12-22-ai-meeting-platform-design.md) | First, both of you. Intent, architecture, flows, data model, open decisions. |
 | [Contracts](contracts.md) | Before writing any call between the app and the backend. |
-| [Roadmap](roadmap.md) | To pick your next card. Each milestone has an Android column, a backend column and a joint test. |
+| [Roadmap](roadmap.md) | To pick your next task. Each milestone has tick-box lists for Android, backend and both of you, plus an acceptance test. |
 | [Repo and workflow](repo-and-workflow.md) | Before creating the repository, and for local setup. |
 | [Android guide](android-guide.md) | Android developer. |
 | [Backend guide](backend-guide.md) | Backend developer. |
