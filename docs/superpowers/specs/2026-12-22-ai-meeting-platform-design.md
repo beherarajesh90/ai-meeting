@@ -94,20 +94,7 @@ Agreed: one monorepo with a generated API contract. Details are in [repo and wor
 
 ## 5. System overview
 
-```text
-        Android app (Kotlin, Compose)
-          |  REST (auth, meetings, agents, artifacts, approvals)
-          |  LiveKit SDK (media + data + participant attributes)
-          v                                   v
-    FastAPI backend  ----- token, dispatch ---> LiveKit server (SFU)
-          |   ^                                   ^   ^
-          |   | internal HTTP                      |   | room connections
-          v   |                                   |   |
-      PostgreSQL            Agent workers (Python) -+---+
-                            hub: STT per human track, orchestrator,
-                            persona connections, speaking lock,
-                            LangGraph (slow lane), AI providers
-```
+The system diagram, the parts and where they run, ports, deployment views and the secrets table are in [system architecture](../../architecture/system.md). This section keeps the rules.
 
 Three planes, kept separate on purpose:
 

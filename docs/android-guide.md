@@ -22,29 +22,7 @@ The OpenAPI client generator is a choice for you to make in week one. Pick one t
 
 ## 2. Module structure
 
-The handoff listed `core`, `feature`, `domain` and `data` side by side. Layers shared across features tend to pull features together, so this guide puts the layers inside each feature (Proposed).
-
-```text
-android/
-  app/                    application class, navigation host, Hilt setup
-  core/
-    common/               result types, dispatchers, time, small utilities
-    network/              OkHttp, auth interceptor, token refresh, generated API client
-    database/             Room database, DAOs shared by features
-    designsystem/         theme, typography, shared composables
-    livekit/              CallSession wrapper around the LiveKit Room (see section 4)
-  feature/
-    auth/                 sign in, sign up, session storage
-    meetings/             home, create, join, history
-    call/                 call screen, controls, participants, foreground service
-    agents/               catalog, add and remove, agent tiles
-    transcript/           live transcript, artifacts screen
-    approvals/            approval cards
-```
-
-Each feature module has `ui/` (composables and ViewModels), `domain/` (models, repository interfaces, use cases) and `data/` (repository implementations, mappers, Room entities). Only `domain` models cross module boundaries. Start with fewer Gradle modules and split more later: `app`, `core:network`, `core:livekit`, `core:designsystem` and `feature:*` is enough on day one, and `core:common` and `core:database` can start as packages.
-
-Dependency rule: `ui` depends on `domain`, `data` depends on `domain`, and nothing in `domain` imports Android or networking classes.
+The module tree, the layers inside each feature, the dependency rule and the module graph are in [Android architecture](architecture/android.md), sections 2 and 3. Start with fewer Gradle modules than the tree shows (`app`, `core:network`, `core:livekit`, `core:designsystem` and `feature:*`) and split later.
 
 ## 3. Screens and states
 

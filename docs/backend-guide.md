@@ -21,34 +21,7 @@ Labels: Proposed means drafted here and open to change. Verify means check the c
 
 ## 2. Backend layout
 
-```text
-backend/
-  app/
-    main.py               app factory, router mounting, lifespan
-    config.py             settings
-    db/                   engine, session, base, Alembic env
-    auth/                 routes, service, password and token helpers, dependencies
-    meetings/             routes, service, models, join codes, presence
-    agents/               catalog, meeting_agents service and state machine
-    approvals/            routes, service, state machine
-    transcripts/          routes, service, sequence assignment
-    artifacts/            routes, service
-    livekit/              token minting, room API client, dispatch, control messages, webhook handler
-    internal/             routes used only by agent workers
-    errors.py             error type and handlers producing the shape in contracts
-  migrations/             Alembic versions
-  tests/
-agents/
-  hub/                    job entrypoint, per-meeting hub
-  stt/                    per-track speech-to-text streams
-  personas/               persona runtime: prompt, voice, speaking
-  orchestrator/           LangGraph graphs for the slow lane
-  tools/                  web search, task creation
-  (provider adapters live in common/providers, see section 9)
-  tests/
-```
-
-Keep each feature as route, service and model files. Routes parse and return, services hold rules and talk to the database, and nothing outside `livekit/` imports LiveKit server classes. That keeps the LiveKit dependency easy to fake in tests.
+The folder layout for `backend/`, `agents/` and `common/`, and how the pieces fit, are in [backend architecture](architecture/backend.md), sections 1 to 3. Keep each feature as route, service and model files, and keep LiveKit server classes inside `app/livekit/`.
 
 ## 3. API behavior rules
 
