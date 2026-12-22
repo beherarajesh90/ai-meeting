@@ -1,0 +1,40 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.keystore
+*.jks
+local.properties
+
+# Android
+.gradle/
+build/
+*.apk
+*.aab
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+
+# Tooling and agent scratch
+.superpowers/
+.remember/
+.claude/
+graphify-out/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/

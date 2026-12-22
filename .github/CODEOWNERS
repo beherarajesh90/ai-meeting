@@ -1,0 +1,6 @@
+# Both developers are listed on every path. The author of a pull request cannot
+# approve it, so the other developer is always the eligible reviewer. Listing
+# one owner per folder would leave the owner unable to merge their own work.
+# See docs/repo-and-workflow.md, section 3.
+*           @beherarajesh90 @saikarthikyamavaram
+/contracts/ @beherarajesh90 @saikarthikyamavaram
