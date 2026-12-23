@@ -59,8 +59,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: rate_limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '400':
-          description: Validation error
+          description: validation_error
           content:
             application/json:
               schema: &id001
@@ -97,7 +103,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '400':
-          description: Validation error
+          description: validation_error
           content:
             application/json:
               schema: *id001
@@ -127,7 +133,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '400':
-          description: Validation error
+          description: validation_error
           content:
             application/json:
               schema: *id001
@@ -146,11 +152,19 @@ paths:
       responses:
         '204':
           description: Successful Response
+        '401':
+          description: Missing, expired or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '400':
-          description: Validation error
+          description: validation_error
           content:
             application/json:
               schema: *id001
+      security:
+      - HTTPBearer: []
   /api/v1/me:
     get:
       tags:
@@ -200,7 +214,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '400':
-          description: Validation error
+          description: validation_error
           content:
             application/json:
               schema: *id001
@@ -235,6 +249,7 @@ paths:
         schema:
           anyOf:
           - type: string
+            format: date-time
           - type: 'null'
           title: Updated Since
       responses:
@@ -251,7 +266,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '400':
-          description: Validation error
+          description: validation_error
           content:
             application/json:
               schema: *id001
@@ -281,7 +296,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '400':
-          description: Validation error
+          description: validation_error, or invalid_join_code
           content:
             application/json:
               schema: *id001
@@ -328,8 +343,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: not_meeting_member
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '400':
-          description: Validation error
+          description: validation_error
           content:
             application/json:
               schema: *id001
@@ -387,7 +408,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '400':
-          description: Validation error
+          description: validation_error
           content:
             application/json:
               schema: *id001
@@ -429,7 +450,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '400':
-          description: Validation error
+          description: validation_error
           content:
             application/json:
               schema: *id001
@@ -471,7 +492,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '400':
-          description: Validation error
+          description: validation_error
           content:
             application/json:
               schema: *id001

@@ -41,7 +41,8 @@ Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push
 - [x] Turn on branch protection for `main`: one approval, code owner review, no force pushes, squash merge only
 - [ ] The Android developer accepts the repo invitation and clones the repo
 - [ ] Both set up Git so line endings match `.gitattributes`
-- [x] Write the CI workflow with the change-detection jobs and the `ci-gate` job (see [repo and workflow](repo-and-workflow.md), section 4), then add `ci-gate` as a required check
+- [x] Write the CI workflow with the change-detection jobs and the `ci-gate` job (see [repo and workflow](repo-and-workflow.md), section 4)
+- [ ] Add `ci-gate` as a required check on `main`, once it has run green on `main`
 - [ ] Agree the first version of `contracts/` for the auth and meetings routes (stub first, see [repo and workflow](repo-and-workflow.md), section 5)
 
 ### Backend

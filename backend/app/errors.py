@@ -55,8 +55,11 @@ def use_contract_errors_in_openapi(app: FastAPI) -> None:
                 responses = operation.get("responses", {})
                 if "422" in responses:
                     del responses["422"]
+                    existing = responses.get("400", {}).get("description")
                     responses["400"] = {
-                        "description": "Validation error",
+                        "description": (
+                            f"validation_error, or {existing}" if existing else "validation_error"
+                        ),
                         "content": {"application/json": {"schema": ref}},
                     }
         app.openapi_schema = schema

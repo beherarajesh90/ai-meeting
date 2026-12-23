@@ -33,7 +33,10 @@ _unauth: Responses = {
     "/auth/register",
     status_code=status.HTTP_201_CREATED,
     response_model=AuthResponse,
-    responses={409: {"model": ErrorResponse, "description": "email_taken"}},
+    responses={
+        409: {"model": ErrorResponse, "description": "email_taken"},
+        429: {"model": ErrorResponse, "description": "rate_limited"},
+    },
 )
 async def register(body: RegisterRequest) -> dict[str, Any]:
     return load_example("auth.register.201")
@@ -60,7 +63,12 @@ async def refresh(body: RefreshRequest) -> dict[str, Any]:
     return load_example("auth.refresh.200")
 
 
-@router.post("/auth/logout", status_code=status.HTTP_204_NO_CONTENT)
+@router.post(
+    "/auth/logout",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=_unauth,
+    dependencies=[Depends(bearer)],
+)
 async def logout(body: LogoutRequest) -> Response:
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

@@ -14,7 +14,7 @@ cp infra/compose/.env.example infra/compose/.env
 cd infra/compose && docker compose up -d
 ```
 
-Then, from `backend/`, load the variables from `infra/compose/.env` into your shell and start the server on any free port:
+Then, from `backend/`, start the server on any free port. Settings are read from `infra/compose/.env` automatically, and real environment variables win over it:
 
 ```text
 uv run uvicorn app.main:create_app --factory --reload --port 8090

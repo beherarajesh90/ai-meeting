@@ -84,3 +84,35 @@ def test_openapi_documents_400_not_422() -> None:
 def test_committed_openapi_matches_the_code() -> None:
     assert OPENAPI_PATH.exists(), "run: uv run python -m app.export_openapi"
     assert OPENAPI_PATH.read_text(encoding="utf-8") == render()
+
+
+PUBLIC = {
+    ("post", "/api/v1/auth/register"),
+    ("post", "/api/v1/auth/login"),
+    ("post", "/api/v1/auth/refresh"),
+    ("get", "/health"),
+    ("get", "/ready"),
+}
+
+
+def test_every_route_except_the_public_ones_requires_a_bearer_token() -> None:
+    schema = create_app(readiness_checks={}).openapi()
+    for path, item in schema["paths"].items():
+        for method, operation in item.items():
+            secured = bool(operation.get("security"))
+            assert secured != ((method, path) in PUBLIC), f"{method} {path}"
+
+
+def test_validation_400_keeps_the_route_specific_description() -> None:
+    schema = create_app(readiness_checks={}).openapi()
+    description = schema["paths"]["/api/v1/meetings/join"]["post"]["responses"]["400"][
+        "description"
+    ]
+    assert "invalid_join_code" in description
+
+
+def test_list_example_has_distinct_ids_and_codes() -> None:
+    items = load_example("meetings.list.200")["items"]
+    assert len({m["id"] for m in items}) == len(items)
+    assert len({m["join_code"] for m in items}) == len(items)
+    assert all(m["created_at"] <= (m["ended_at"] or m["created_at"]) for m in items)

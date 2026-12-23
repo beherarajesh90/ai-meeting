@@ -1,6 +1,7 @@
 """STUB routes. They return the files in contracts/examples and do no real work yet.
 The real implementation lands in milestone M2, with the same models and paths."""
 
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -44,7 +45,7 @@ async def create_meeting(body: CreateMeetingRequest) -> dict[str, Any]:
 async def list_meetings(
     cursor: str | None = None,
     limit: int = Query(default=20, ge=1, le=100),
-    updated_since: str | None = None,
+    updated_since: datetime | None = None,
 ) -> dict[str, Any]:
     return load_example("meetings.list.200")
 
@@ -65,7 +66,11 @@ async def join_meeting(body: JoinMeetingRequest) -> dict[str, Any]:
 @router.get(
     "/meetings/{meeting_id}",
     response_model=Meeting,
-    responses={**_common, **_not_found},
+    responses={
+        **_common,
+        **_not_found,
+        403: {"model": ErrorResponse, "description": "not_meeting_member"},
+    },
 )
 async def get_meeting(meeting_id: UUID) -> dict[str, Any]:
     return load_example("meetings.get.200")
