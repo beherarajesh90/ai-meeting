@@ -11,3 +11,8 @@ kotlin {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
     }
 }
+dependencies {
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.junit)
+    implementation(libs.kotlinx.coroutines.test)
+}
