@@ -1,0 +1,39 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-23T07:30:00Z" },
+  "title": "Quorum app UI design",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 1164, "w": 390, "h": 844, "title": "In the call", "is_interactive": true, "radius": 28 },
+    "SignIn.dc.html": { "x": 0, "y": 0, "w": 390, "h": 844, "title": "Sign in", "is_interactive": true, "radius": 28 },
+    "Home.dc.html": { "x": 470, "y": 0, "w": 390, "h": 844, "title": "Home", "is_interactive": true, "radius": 28 },
+    "Join.dc.html": { "x": 940, "y": 0, "w": 390, "h": 844, "title": "Join a meeting", "is_interactive": true, "radius": 28 },
+    "PreJoin.dc.html": { "x": 1410, "y": 0, "w": 390, "h": 844, "title": "Before you join", "is_interactive": true, "radius": 28 },
+    "AddAgent.dc.html": { "x": 470, "y": 1164, "w": 390, "h": 844, "title": "Add an AI agent", "is_interactive": true, "radius": 28 },
+    "Approval.dc.html": { "x": 940, "y": 1164, "w": 390, "h": 844, "title": "Agent asks for approval", "is_interactive": true, "radius": 28 },
+    "AINotice.dc.html": { "x": 1410, "y": 1164, "w": 390, "h": 844, "title": "AI notice before joining", "is_interactive": true, "radius": 28 },
+    "Transcript.dc.html": { "x": 0, "y": 2328, "w": 390, "h": 844, "title": "Live transcript", "is_interactive": true, "radius": 28 },
+    "Summary.dc.html": { "x": 470, "y": 2328, "w": 390, "h": 844, "title": "Meeting summary", "is_interactive": true, "radius": 28 },
+    "DesignSystem.dc.html": { "x": 940, "y": 2328, "w": 1120, "h": 1180, "title": "Design system", "radius": 12 }
+  },
+  "order": [
+    "Main.dc.html",
+    "SignIn.dc.html",
+    "Home.dc.html",
+    "Join.dc.html",
+    "PreJoin.dc.html",
+    "AddAgent.dc.html",
+    "Approval.dc.html",
+    "AINotice.dc.html",
+    "Transcript.dc.html",
+    "Summary.dc.html",
+    "DesignSystem.dc.html"
+  ],
+  "notes": {
+    "row1": { "kind": "title1", "x": 0, "y": -260, "text": "Getting in", "maxW": 1800 },
+    "row2": { "kind": "title1", "x": 0, "y": 904, "text": "In the room", "maxW": 1800 },
+    "row3": { "kind": "title1", "x": 0, "y": 2068, "text": "After the call, and the design system", "maxW": 2100 }
+  },
+  "designSystems": []
+}

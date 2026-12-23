@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add an AI agent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid #A5A8FF;outline-offset:2px}
+</style>
+</helmet>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-ai" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 0 1 9 9"/><circle cx="19.2" cy="6.2" r="1.3"/><path d="M3 12a9 9 0 0 0 9 9"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<div style="position:relative;width:390px;height:844px;overflow:hidden;background:#0E1116;color:#F2F4F7;font-family:Figtree,system-ui,sans-serif">
+
+  <!-- dimmed call behind the sheet -->
+  <div style="position:absolute;inset:0;background:#0E1116;opacity:1;padding:16px"><div style="height:52px;font-size:17px;font-weight:700;color:#5C6675">Sprint planning</div></div>
+  <div style="position:absolute;inset:0;background:rgba(0,0,0,.55)"></div>
+
+  <div role="dialog" aria-label="Add an AI agent" style="position:absolute;left:0;right:0;bottom:0;top:96px;border-radius:28px 28px 0 0;background:#171B22;box-shadow:0 -8px 32px rgba(0,0,0,.45);display:flex;flex-direction:column;padding:12px 20px 24px">
+    <div style="width:40px;height:4px;border-radius:2px;background:#3A4250;margin:0 auto 12px"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;height:48px">
+      <h1 style="margin:0;font-size:22px;line-height:28px;font-weight:700">Add an AI agent</h1>
+      <a href="Main.dc.html" aria-label="Close" style="width:44px;height:44px;margin-right:-10px;display:flex;align-items:center;justify-content:center;color:#A8B1BF">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><use href="#i-close"/></svg>
+      </a>
+    </div>
+    <p style="margin:4px 0 16px;font-size:14px;line-height:20px;color:#A8B1BF">Agents join as visible participants. Everyone in the meeting is told when one starts listening.</p>
+
+    <div role="radiogroup" aria-label="Agent" style="display:flex;flex-direction:column;gap:10px">
+
+      <button type="button" role="radio" aria-checked="{{aSel}}" onClick="{{pickA}}" style="text-align:left;display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:18px;border:0;cursor:pointer;color:#F2F4F7;background:{{aBg}};box-shadow:{{aRing}}">
+        <span style="flex:none;width:44px;height:44px;border-radius:14px;background:#2A2110;display:flex;align-items:center;justify-content:center;color:#F5A524"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ai"/></svg></span>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+          <span style="font-size:16px;line-height:22px;font-weight:700">Meeting Assistant</span>
+          <span style="font-size:14px;line-height:20px;color:#A8B1BF">Listens, transcribes, answers when you address it, writes the summary.</span>
+        </span>
+        <span style="flex:none;width:24px;height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:{{aDot}};color:#1A1200"><sc-if value="{{aSel}}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg></sc-if></span>
+      </button>
+
+      <button type="button" role="radio" aria-checked="{{bSel}}" onClick="{{pickB}}" style="text-align:left;display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:18px;border:0;cursor:pointer;color:#F2F4F7;background:{{bBg}};box-shadow:{{bRing}}">
+        <span style="flex:none;width:44px;height:44px;border-radius:14px;background:#2A2110;display:flex;align-items:center;justify-content:center;color:#F5A524"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ai"/></svg></span>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+          <span style="font-size:16px;line-height:22px;font-weight:700">Research agent</span>
+          <span style="font-size:14px;line-height:20px;color:#A8B1BF">Looks things up while you talk and reads back what it finds.</span>
+        </span>
+        <span style="flex:none;width:24px;height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:{{bDot}};color:#1A1200"><sc-if value="{{bSel}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg></sc-if></span>
+      </button>
+
+      <button type="button" role="radio" aria-checked="{{cSel}}" onClick="{{pickC}}" style="text-align:left;display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:18px;border:0;cursor:pointer;color:#F2F4F7;background:{{cBg}};box-shadow:{{cRing}}">
+        <span style="flex:none;width:44px;height:44px;border-radius:14px;background:#2A2110;display:flex;align-items:center;justify-content:center;color:#F5A524"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-ai"/></svg></span>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+          <span style="font-size:16px;line-height:22px;font-weight:700">Task agent</span>
+          <span style="font-size:14px;line-height:20px;color:#A8B1BF">Takes follow-ups and asks for your approval before it acts.</span>
+        </span>
+        <span style="flex:none;width:24px;height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:{{cDot}};color:#1A1200"><sc-if value="{{cSel}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg></sc-if></span>
+      </button>
+    </div>
+
+    <div style="margin-top:16px;padding:12px 14px;border-radius:14px;background:#2A2110;color:#FFD99A;font-size:14px;line-height:20px">
+      You are the host, so you confirm this. Marcus and Dana see a notice the moment the agent joins.
+    </div>
+
+    <a href="Main.dc.html" style="margin-top:auto;height:56px;border-radius:16px;background:#F5A524;color:#1A1200;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ctaLabel}}</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { pick: 'a' }; }
+  renderVals() {
+    const p = this.state.pick;
+    const names = { a: 'Meeting Assistant', b: 'Research agent', c: 'Task agent' };
+    const on = (k) => p === k;
+    const bg = (k) => on(k) ? '#2A2110' : '#1E232C';
+    const ring = (k) => on(k) ? 'inset 0 0 0 2px #F5A524' : 'inset 0 0 0 1px #2E3542';
+    const dot = (k) => on(k) ? '#F5A524' : '#171B22';
+    return {
+      aSel: on('a'), bSel: on('b'), cSel: on('c'),
+      aBg: bg('a'), bBg: bg('b'), cBg: bg('c'),
+      aRing: ring('a'), bRing: ring('b'), cRing: ring('c'),
+      aDot: dot('a'), bDot: dot('b'), cDot: dot('c'),
+      ctaLabel: 'Add ' + names[p],
+      pickA: () => this.setState({ pick: 'a' }),
+      pickB: () => this.setState({ pick: 'b' }),
+      pickC: () => this.setState({ pick: 'c' })
+    };
+  }
+}
+</script>
+</body>
+</html>
