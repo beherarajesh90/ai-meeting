@@ -1,0 +1,86 @@
+import re
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.examples import EXAMPLES_DIR, load_example
+from app.export_openapi import OPENAPI_PATH, render
+from app.main import create_app
+
+MID = "b7e2f9a1-1111-4222-8333-444455556666"
+LOGIN = {"email": "priya@example.com", "password": "correct horse battery"}
+
+# (method, path, request body or None, expected status, example name or None for no body)
+CASES: list[tuple[str, str, dict[str, Any] | None, int, str | None]] = [
+    ("POST", "/api/v1/auth/register", {**LOGIN, "display_name": "Priya"}, 201, "auth.register.201"),
+    ("POST", "/api/v1/auth/login", LOGIN, 200, "auth.login.200"),
+    ("POST", "/api/v1/auth/refresh", {"refresh_token": "rt_x"}, 200, "auth.refresh.200"),
+    ("POST", "/api/v1/auth/logout", {"refresh_token": "rt_x"}, 204, None),
+    ("GET", "/api/v1/me", None, 200, "me.200"),
+    ("POST", "/api/v1/meetings", {"title": "Sprint planning"}, 201, "meetings.create.201"),
+    ("GET", "/api/v1/meetings", None, 200, "meetings.list.200"),
+    ("POST", "/api/v1/meetings/join", {"join_code": "KQR-482"}, 200, "meetings.join.200"),
+    ("GET", f"/api/v1/meetings/{MID}", None, 200, "meetings.get.200"),
+    ("POST", f"/api/v1/meetings/{MID}/join-token", None, 200, "meetings.join_token.200"),
+    ("POST", f"/api/v1/meetings/{MID}/end", None, 204, None),
+    ("DELETE", f"/api/v1/meetings/{MID}/data", None, 204, None),
+]
+
+
+@pytest.fixture
+def client() -> TestClient:
+    return TestClient(create_app(readiness_checks={}))
+
+
+@pytest.mark.parametrize(("method", "path", "body", "status", "example"), CASES)
+def test_stub_returns_its_example_file(
+    client: TestClient,
+    method: str,
+    path: str,
+    body: dict[str, Any] | None,
+    status: int,
+    example: str | None,
+) -> None:
+    response = client.request(method, path, json=body)
+    assert response.status_code == status
+    if example is None:
+        assert response.content == b""
+    else:
+        assert response.json() == load_example(example)
+
+
+def test_every_example_file_is_used_by_a_stub_or_is_the_error_example() -> None:
+    used = {case[4] for case in CASES if case[4]} | {"error.example"}
+    on_disk = {p.stem for p in EXAMPLES_DIR.glob("*.json")}
+    assert on_disk == used
+
+
+def test_invalid_body_returns_400_with_the_contract_error_shape(client: TestClient) -> None:
+    response = client.post("/api/v1/auth/register", json={"email": "not-an-email"})
+    assert response.status_code == 400
+    error = response.json()["error"]
+    assert error["code"] == "validation_error"
+    assert {"message", "details", "request_id"} <= error.keys()
+
+
+def test_short_password_is_rejected(client: TestClient) -> None:
+    body = {"email": "a@b.co", "password": "short", "display_name": "A"}
+    assert client.post("/api/v1/auth/register", json=body).status_code == 400
+
+
+def test_error_example_matches_the_error_model() -> None:
+    from app.errors import ErrorResponse
+
+    ErrorResponse.model_validate(load_example("error.example"))
+
+
+def test_openapi_documents_400_not_422() -> None:
+    text = render()
+    assert not re.search(r"^\s+'?422'?:", text, re.MULTILINE)
+    assert "HTTPValidationError" not in text
+
+
+def test_committed_openapi_matches_the_code() -> None:
+    assert OPENAPI_PATH.exists(), "run: uv run python -m app.export_openapi"
+    assert OPENAPI_PATH.read_text(encoding="utf-8") == render()
