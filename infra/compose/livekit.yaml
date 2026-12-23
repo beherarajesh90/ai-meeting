@@ -1,0 +1,26 @@
+# LiveKit server config for local development. Keys verified against
+# https://raw.githubusercontent.com/livekit/livekit/master/config-sample.yaml
+port: 7880
+
+rtc:
+  # Phones need the laptop's LAN address, not the container's. It is passed on the command
+  # line from LIVEKIT_NODE_IP in .env, so discovery through STUN stays off.
+  use_external_ip: false
+  # Media over TCP when UDP is blocked.
+  tcp_port: 7881
+  # One fixed UDP port instead of the 50000-60000 range, which is awkward in Docker Desktop.
+  udp_port: 7882
+
+# API key and secret pairs. These are the dev values from .env.example. The backend and
+# the agent workers read the same pair from the environment.
+keys:
+  devkey: devsecret-devsecret-devsecret-0000
+
+logging:
+  level: info
+
+# Webhooks to the backend are added in milestone M2, when POST /webhooks/livekit exists:
+# webhook:
+#   api_key: devkey
+#   urls:
+#     - http://host.docker.internal:8000/webhooks/livekit

@@ -1,6 +1,6 @@
 # Repo and workflow
 
-How the repository is laid out, how the two of you work in it, and how to run everything locally. Product and architecture are in the [design doc](superpowers/specs/2026-12-22-ai-meeting-platform-design.md). The repo exists. CI and the compose file do not exist yet.
+How the repository is laid out, how the two of you work in it, and how to run everything locally. Product and architecture are in the [design doc](superpowers/specs/2026-12-22-ai-meeting-platform-design.md). The repo, the CI workflow and the compose file exist.
 
 Labels: Proposed means drafted here and open to change. Verify means check current docs before relying on it.
 
@@ -139,7 +139,7 @@ Details of the shapes are in [contracts](contracts.md).
 | Service | Purpose | Notes |
 |---|---|---|
 | `livekit` | SFU | Dev keys in `.env.example`. Config file mounted from `infra/compose/`. |
-| `postgres` | Database | Named volume. |
+| `postgres` | Database | Named volume. Published on host port 5433 (`POSTGRES_HOST_PORT`) so it does not clash with a PostgreSQL already on 5432. |
 | `backend` (compose profile) | FastAPI | Built from `backend/Dockerfile`, added in M1. Reads the same `.env`. Start with `docker compose --profile backend up`. |
 
 Redis is not included. Nothing in the first release needs it (design doc, section 14).
