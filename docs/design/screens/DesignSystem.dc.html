@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+h2{margin:0}
+.sw{border-radius:14px;padding:12px;min-height:84px;display:flex;flex-direction:column;justify-content:flex-end;font-size:13px;line-height:18px}
+.sw b{font-weight:700}
+.sw span{font-variant-numeric:tabular-nums}
+.row{display:flex;gap:12px}
+.cell{flex:1;min-width:0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-top:1px solid #E3E6EB;font-size:14px;line-height:20px;vertical-align:top}
+th{font-size:13px;color:#556070;font-weight:600;border-top:0}
+code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:#EEF0F4;padding:1px 6px;border-radius:6px}
+</style>
+</helmet>
+
+<div style="width:1120px;height:1180px;overflow:hidden;background:#fff;color:#14181F;font-family:Figtree,system-ui,sans-serif;padding:40px 48px;display:flex;flex-direction:column;gap:32px">
+
+  <header>
+    <h1 style="margin:0;font-size:34px;line-height:40px;font-weight:700;letter-spacing:-0.015em">Quorum design system</h1>
+    <p style="margin:6px 0 0;font-size:16px;line-height:24px;color:#556070;max-width:720px">Built on Material 3 so each token maps to a Compose theme value. Indigo is for people and actions. Amber is reserved for AI, so an agent can never be mistaken for a human on screen.</p>
+  </header>
+
+  <section>
+    <h2 style="font-size:18px;line-height:24px;font-weight:700;margin-bottom:12px">Color</h2>
+    <div class="row">
+      <div class="cell sw" style="background:#4F46E5;color:#fff"><b>Primary</b><span>#4F46E5</span></div>
+      <div class="cell sw" style="background:#E9EBFF;color:#2A2578"><b>Primary container</b><span>#E9EBFF</span></div>
+      <div class="cell sw" style="background:#F5A524;color:#1A1200"><b>AI (tertiary)</b><span>#F5A524</span></div>
+      <div class="cell sw" style="background:#FFF1D6;color:#5C3A00"><b>AI container</b><span>#FFF1D6</span></div>
+      <div class="cell sw" style="background:#D92D20;color:#fff"><b>Error, leave</b><span>#D92D20</span></div>
+      <div class="cell sw" style="background:#12A06A;color:#fff"><b>Live, success</b><span>#12A06A</span></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div class="cell sw" style="background:#F5F6F8;color:#14181F;box-shadow:inset 0 0 0 1px #E3E6EB"><b>Surface, light</b><span>#F5F6F8</span></div>
+      <div class="cell sw" style="background:#14181F;color:#F2F4F7"><b>On surface</b><span>#14181F</span></div>
+      <div class="cell sw" style="background:#0E1116;color:#F2F4F7"><b>Call background</b><span>#0E1116</span></div>
+      <div class="cell sw" style="background:#171B22;color:#F2F4F7"><b>Call sheet</b><span>#171B22</span></div>
+      <div class="cell sw" style="background:#2A2110;color:#FFC15A"><b>AI on dark</b><span>#2A2110 / #FFC15A</span></div>
+      <div class="cell sw" style="background:#A5A8FF;color:#14181F"><b>Speaking ring</b><span>#A5A8FF</span></div>
+    </div>
+    <p style="margin:12px 0 0;font-size:14px;line-height:20px;color:#556070">Everything outside a call is light. The call screen is always dark, because people sit in front of it for an hour and the video is the brightest thing on it. Body text clears 4.5:1 in both modes.</p>
+  </section>
+
+  <section class="row" style="gap:40px">
+    <div class="cell" style="flex:1.1">
+      <h2 style="font-size:18px;line-height:24px;font-weight:700;margin-bottom:12px">Type, Figtree</h2>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:baseline;gap:16px"><span style="width:96px;font-size:13px;color:#556070">Headline</span><span style="font-size:30px;line-height:36px;font-weight:700;letter-spacing:-0.015em">Meetings</span></div>
+        <div style="display:flex;align-items:baseline;gap:16px"><span style="width:96px;font-size:13px;color:#556070">Title</span><span style="font-size:20px;line-height:26px;font-weight:700">Sprint planning</span></div>
+        <div style="display:flex;align-items:baseline;gap:16px"><span style="width:96px;font-size:13px;color:#556070">Body</span><span style="font-size:16px;line-height:24px">Churn last quarter was 3.1 percent.</span></div>
+        <div style="display:flex;align-items:baseline;gap:16px"><span style="width:96px;font-size:13px;color:#556070">Label</span><span style="font-size:14px;line-height:20px;font-weight:600">Add Meeting Assistant</span></div>
+        <div style="display:flex;align-items:baseline;gap:16px"><span style="width:96px;font-size:13px;color:#556070">Caption</span><span style="font-size:13px;line-height:16px;font-variant-numeric:tabular-nums">12:04 · 3 people, 3 AI</span></div>
+      </div>
+      <p style="margin:14px 0 0;font-size:14px;line-height:20px;color:#556070">Sizes in sp: 30, 20, 16, 14, 13. Weights 400, 600, 700. Timers and codes use tabular figures so they do not jitter.</p>
+    </div>
+    <div class="cell">
+      <h2 style="font-size:18px;line-height:24px;font-weight:700;margin-bottom:12px">Shape and spacing</h2>
+      <div style="display:flex;gap:12px;align-items:flex-end">
+        <div style="width:64px;height:64px;background:#E9EBFF;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:13px">12</div>
+        <div style="width:64px;height:64px;background:#E9EBFF;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px">16</div>
+        <div style="width:64px;height:64px;background:#E9EBFF;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:13px">20</div>
+        <div style="width:64px;height:64px;background:#E9EBFF;border-radius:32px;display:flex;align-items:center;justify-content:center;font-size:13px">pill</div>
+      </div>
+      <p style="margin:14px 0 0;font-size:14px;line-height:20px;color:#556070">Corner radius in dp: 12 for chips, 16 for buttons and fields, 20 for video tiles, 28 for sheets. Spacing steps are 4, 8, 12, 16, 20, 24. Every touch target is at least 44dp; call controls are 56dp.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="font-size:18px;line-height:24px;font-weight:700;margin-bottom:12px">How an AI participant looks</h2>
+    <div class="row" style="gap:20px;align-items:stretch">
+      <div style="width:200px;height:150px;border-radius:20px;background:#27303E;position:relative"><div style="position:absolute;left:8px;bottom:8px;padding:5px 10px;border-radius:12px;background:rgba(14,17,22,.78);color:#F2F4F7;font-size:13px;font-weight:600">Dana, human</div></div>
+      <div style="width:200px;height:150px;border-radius:20px;background:#1B1913;box-shadow:inset 0 0 0 1.5px #8A6218;position:relative;display:flex;align-items:center;justify-content:center;color:#FFC15A;font-size:13px;font-weight:600">
+        <span style="position:absolute;left:10px;top:10px;padding:3px 8px;border-radius:8px;background:#F5A524;color:#1A1200;font-size:12px;font-weight:700">AI</span>Listening
+        <div style="position:absolute;left:8px;bottom:8px;padding:5px 10px;border-radius:12px;background:rgba(14,17,22,.78);color:#F2F4F7;font-size:13px;font-weight:600">Agent, idle</div>
+      </div>
+      <div style="width:200px;height:150px;border-radius:20px;background:#1B1913;box-shadow:inset 0 0 0 3px #F5A524;position:relative;display:flex;align-items:center;justify-content:center;color:#FFC15A;font-size:13px;font-weight:600">
+        <span style="position:absolute;left:10px;top:10px;padding:3px 8px;border-radius:8px;background:#F5A524;color:#1A1200;font-size:12px;font-weight:700">AI</span>Speaking
+        <div style="position:absolute;left:8px;bottom:8px;padding:5px 10px;border-radius:12px;background:rgba(14,17,22,.78);color:#F2F4F7;font-size:13px;font-weight:600">Agent, speaking</div>
+      </div>
+      <div style="width:200px;height:150px;border-radius:20px;background:#1B1913;border:1.5px dashed #8A6218;position:relative;display:flex;align-items:center;justify-content:center;color:#FFC15A;font-size:13px;font-weight:600">
+        <span style="position:absolute;left:10px;top:10px;padding:3px 8px;border-radius:8px;background:#F5A524;color:#1A1200;font-size:12px;font-weight:700">AI</span>Working
+        <div style="position:absolute;left:8px;bottom:8px;padding:5px 10px;border-radius:12px;background:rgba(14,17,22,.78);color:#F2F4F7;font-size:13px;font-weight:600">Agent, working</div>
+      </div>
+    </div>
+    <p style="margin:12px 0 0;font-size:14px;line-height:20px;color:#556070;max-width:860px">Humans get a camera feed or an initial on a cool tile. Agents get a warm tile with a filled AI badge, a drawn status word and a ring: thin for idle, thick for speaking, dashed while working. State never relies on color alone, so it reads for color-blind users and in a screen reader.</p>
+  </section>
+
+  <section>
+    <h2 style="font-size:18px;line-height:24px;font-weight:700;margin-bottom:4px">Material 3 to Compose</h2>
+    <table>
+      <thead><tr><th style="width:26%">Design token</th><th style="width:34%">Compose</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Primary, primary container</td><td><code>colorScheme.primary</code>, <code>primaryContainer</code></td><td>Main actions, selected tab, join button.</td></tr>
+        <tr><td>AI amber</td><td><code>colorScheme.tertiary</code> and an <code>AiColors</code> extension</td><td>Only for agents, AI notices and approvals. Never for human UI.</td></tr>
+        <tr><td>Call surfaces</td><td>A dark <code>CallTheme</code> that wraps the call screens</td><td>The rest of the app follows system light or dark.</td></tr>
+        <tr><td>Tiles, sheets, buttons</td><td><code>Shapes</code>: small 12, medium 16, large 20, extraLarge 28</td><td>Sheets use <code>ModalBottomSheet</code>.</td></tr>
+        <tr><td>Type scale</td><td><code>Typography</code> with Figtree as the font family</td><td>Bundle the font in <code>res/font</code>, no network fetch.</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
