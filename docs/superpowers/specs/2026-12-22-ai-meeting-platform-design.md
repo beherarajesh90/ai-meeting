@@ -39,7 +39,7 @@ Non-goals for the first release (all Proposed unless noted):
 - Screen sharing.
 - Agents that speak without being addressed.
 - Calendar integration, third-party task trackers, payments, organizations or teams.
-- Sharing a custom agent with other users, a public agent library (planned for later, see section 4.5), typing an MCP server URL into the app, and per-user MCP credentials (see section 4.4).
+- Sharing a custom agent with other users, a public agent library or store, typing an MCP server URL into the app, and per-user MCP credentials (see section 4.4).
 - Supporting more than a handful of concurrent rooms.
 - Pixel-perfect parity with Meet or Zoom.
 
@@ -128,22 +128,6 @@ Memory:
 - A person can say a false "decision" out loud and the job may store it. Notes are loaded as data, show their source meeting, can be edited and forgotten, and cannot grant tools or approve anything.
 
 What this changes elsewhere: `agent_definitions` and `meeting_agents` gain columns, and `agent_tool_grants` and `agent_memories` are new (section 8). The contract gains agent CRUD, tool, MCP server, voice and memory routes, and `capabilities` shrinks to `listen` and `speak` (see [contracts](../../contracts.md)). The LangGraph checkpointer gets its own database role with no access to application tables, because the backend, not the worker, is the authority on approvals.
-
-### 4.5 Future: an agent library (Proposed, not in the first release)
-
-Later, an owner whose agent works well can publish it to a library, and other users can add it to their own catalog and use it in their meetings. This is a plan only. It is written down now so that the custom agent work in 4.4 does not need rework, and nothing in it is built before M13.
-
-Calls made so far, each Proposed:
-
-- Publishing creates a listing with a version. A version is a frozen copy of the name, description, instructions, voice and tool keys. Memory notes are never published, and neither is anything that belongs to the owner's account.
-- Adding a listing to your catalog makes your own copy that points at the listing version. Your copy starts with empty memory, and your host approves its actions. The rule from 4.4 that only the owner adds an agent to a meeting becomes: only whoever has it in their catalog, and only as host.
-- Instructions are readable on the listing, so people know what they are adding. The owner is warned before publishing. The platform preamble and the approval rule still wrap every agent and cannot be edited by a listing.
-- A listing may only use tools the deployment already offers: built-ins and servers on the MCP allowlist. The listing page shows each tool with its risk label before anyone adds the agent.
-- A new version never reaches installed copies by itself, because a changed prompt or tool list changes behavior. The user sees what changed and chooses to update.
-- Listings are reviewed by the project owners before they appear, and anyone can report one. Unpublishing hides a listing and stops new installs. Copies already in a catalog keep working at their last version, with a notice.
-- Open questions for later: ratings and usage counts, whether listings can be paid, whether a team can have a shared catalog, and how to treat an agent whose owner deletes their account.
-
-What 4.4 should already do so this is cheap: `agent_definitions` carries a `visibility` column that starts as `private`, a custom agent's configuration is always a snapshot copied into `meeting_agents`, and tool grants refer to registry keys, never to server addresses.
 
 ## 5. System overview
 
@@ -285,7 +269,7 @@ PostgreSQL, accessed through SQLAlchemy 2 (async) with Alembic migrations. Colum
 | `meetings` | id, host_id, title, join_code (unique), status, livekit_room, transcript_seq, artifact_status, data_deleted_at, created_at, updated_at, started_at, ended_at | `status` is `created`, `live` or `ended`. `transcript_seq` is the counter used to give each segment its sequence number inside one transaction. `artifact_status` is `none`, `generating`, `ready` or `failed`. `data_deleted_at` is set when the host deletes the meeting's data or retention removes it. |
 | `meeting_members` | meeting_id, user_id, role | Role is `host` or `member`. Joining with a code creates a member row. |
 | `participant_sessions` | id, meeting_id, user_id, joined_at, left_at | Filled from LiveKit webhooks. |
-| `agent_definitions` | id, key, owner_id, visibility, name, aliases, description, instructions, voice_id, capabilities, memory_enabled, enabled, deleted_at | The catalog. Built-ins have a null `owner_id`. `visibility` starts as `private` and only changes with the library in M13 (section 4.5). `key` is null for custom agents. Delete is soft, and returns `409 agent_in_use` while the agent is in a meeting. Tool grants live in `agent_tool_grants` (see 4.4). |
+| `agent_definitions` | id, key, owner_id, name, aliases, description, instructions, voice_id, capabilities, memory_enabled, enabled, deleted_at | The catalog. Built-ins have a null `owner_id`. `key` is null for custom agents. Delete is soft, and returns `409 agent_in_use` while the agent is in a meeting. Tool grants live in `agent_tool_grants` (see 4.4). |
 | `agent_tool_grants` | agent_definition_id, tool_key | Which registry tools an agent may use. Whether a tool needs approval comes from the registry risk, not from this table. |
 | `agent_memories` | id, agent_definition_id, source_meeting_id, kind, text, supersedes_id, edited_at, created_at | Short notes. See 4.4 for who writes them and how deletion cascades. |
 | `meeting_agents` | id, meeting_id, agent_definition_id, added_by, name, config_snapshot, use_memory, start_seq, end_seq, memory_status, status, livekit_identity, can_listen, can_speak, error, created_at, removed_at | One active row per definition per meeting. Status values are in [contracts](../../contracts.md). |
@@ -368,7 +352,7 @@ These are the ten open decisions from section 11 of the handoff, plus three adde
 | 8 | First tools | Web search for the Research agent and an internal task table for the Task agent | Shows both a no-approval tool and an approval-gated one, with no external accounts. |
 | 9 | Auth | Email and password, short-lived access token, rotating refresh token | No third-party dependency. Google sign-in is a later extra. |
 | 10 | Scale | One to three concurrent rooms, under ten connections total | Matches a laptop or the smallest VPS. Load-test before claiming more. |
-| 11 | Custom agents | Owner-only and private in the first version. A library for sharing comes later (M13, section 4.5) | One person owns approvals, credentials and memory. Section 4.4. |
+| 11 | Custom agents | Owner-only and private, with no sharing | One person owns approvals, credentials and memory. Section 4.4. |
 | 12 | MCP servers | Deployment allowlist only, no per-user credentials in version one | Removes request forgery from user input and keeps secrets in the backend. |
 | 13 | Agent memory retention | Notes outlive the 30 day transcript limit until the owner or host deletes them | The feature needs it. Needs the project owner's agreement. |
 
