@@ -1,4 +1,4 @@
-package com.quorum.ui.theme
+package com.quorum.designsystem
 
 import androidx.compose.ui.graphics.Color
 

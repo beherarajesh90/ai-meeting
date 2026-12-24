@@ -1,6 +1,5 @@
-package com.quorum.ui.theme
+package com.quorum.designsystem
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
