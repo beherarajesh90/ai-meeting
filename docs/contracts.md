@@ -76,7 +76,7 @@ Every non-2xx response has this body:
 
 Other phones learn about deleted data from `data_deleted_at`, seen when they open the meeting or refresh the list (`updated_since` keeps that cheap). The app then purges its local transcript and artifacts for that meeting. Retention cleanup sets the same field. There are no tombstones or deletion messages.
 
-`ai_notice`: `{transcription_active: bool, agents: [{meeting_agent_id, name}]}`. The app shows its consent screen when `transcription_active` is true.
+`ai_notice`: `{transcription_active: bool, agents: [{meeting_agent_id, name, uses_memory}]}`. The app shows its consent screen when `transcription_active` is true.
 
 Rules for `join-token`: caller must be a member, the meeting must not be `ended`, and the room must be under its participant limit. The token is for room `m_<meeting_id>` and identity `u_<user_id>`. It expires after 10 minutes and is only used to connect, because expiry does not affect a connection that is already open. Grants: `roomJoin` for that room, publish, subscribe and publish data, and `canUpdateOwnMetadata` left false so a human cannot set attributes. Self-hosted LiveKit cannot revoke a token, so the short expiry is the control.
 
@@ -84,14 +84,27 @@ Rules for `join-token`: caller must be a member, the meeting must not be `ended`
 
 | Method and path | Request | Response |
 |---|---|---|
-| `GET /agents` | none | `{items: [agent_definition]}` (catalog) |
+| `GET /agents` | none | `{items: [agent_definition]}`. Built-in agents plus the caller's own. |
+| `POST /agents` | `name`, `aliases`, `description`, `instructions`, `voice_id`, `tool_keys`, `memory_enabled` | `201` with `agent_definition`. `409 agent_name_conflict` if a built-in name or alias is reused. `422` over the limits in the design doc, section 4.4. |
+| `GET /agents/{id}` | none | `agent_definition`, owner only for custom agents |
+| `PATCH /agents/{id}` | any of the create fields | `agent_definition`. Applies the next time the agent is added to a meeting. |
+| `DELETE /agents/{id}` | none | `204` (soft delete). `409 agent_in_use` while the agent is in a meeting. |
+| `GET /tools` | none | `{items: [tool]}`: `key`, `name`, `description`, `source` (`builtin` or `mcp`), `server_id`, `risk` (`read` or `write`), `available`. A `write` tool always asks the host first. |
+| `GET /mcp-servers` | none | `{items: [mcp_server]}`: `id`, `name`, `available`, `tool_keys`. Only servers on the deployment allowlist. There is no route to add one. |
+| `GET /voices` | none | `{items: [voice]}`: `id`, `name`, `description`, `preview_url` |
+| `GET /agents/{id}/memories` | none | `{items: [memory]}`, owner only: `id`, `kind`, `text`, `source_meeting_id`, `source_meeting_title`, `edited_at`, `created_at` |
+| `PATCH /agents/{id}/memories/{memory_id}` | `text` | `memory` |
+| `DELETE /agents/{id}/memories/{memory_id}` | none | `204` |
+| `DELETE /agents/{id}/memories` | none | `204`, forgets everything |
 | `GET /meetings/{id}/agents` | none | `{items: [meeting_agent]}` |
-| `POST /meetings/{id}/agents` | `agent_id` | `202` with `meeting_agent` in status `requested`, or `200` with the existing row if that agent is already active. Host only. |
+| `POST /meetings/{id}/agents` | `agent_id`, `use_memory` (optional, default true) | `202` with `meeting_agent` in status `requested`, or `200` with the existing row if that agent is already active. Host only. A custom agent can be added only by its owner. |
 | `DELETE /meetings/{id}/agents/{meeting_agent_id}` | none | `202`, host only, moves to `stopping` |
 
-`agent_definition`: `id`, `key`, `name`, `aliases` (extra names the agent answers to), `description`, `capabilities` (list of `listen`, `speak`, `research`, `tasks`), `requires_approval_for` (list of tool names).
+`agent_definition`: `id`, `key` (null for custom agents), `name`, `aliases` (extra names the agent answers to), `description`, `instructions` (owner only), `voice_id`, `capabilities` (list of `listen` and `speak`), `tool_keys`, `requires_approval_for` (tool names, derived from the tools granted and their risk), `memory_enabled`, `owned_by_me`, `memory_count`.
 
-`meeting_agent`: `id`, `agent_id`, `name`, `status`, `identity`, `can_listen`, `can_speak`, `error`, `added_by`, `created_at`.
+`meeting_agent`: `id`, `agent_id`, `name`, `status`, `identity`, `can_listen`, `can_speak`, `uses_memory`, `error`, `added_by`, `created_at`.
+
+Custom agents, tools, MCP and memory are Proposed and are built in M10 and M11. Until then only `GET /agents` (the built-in catalog) and the meeting routes exist. The design is in the [design doc, section 4.4](superpowers/specs/2026-12-22-ai-meeting-platform-design.md). Instructions are never sent to other participants. Memory text is private to the owner, but the join notice tells everyone that an agent keeps notes.
 
 ### Transcript and artifacts
 
@@ -112,9 +125,9 @@ Rules for `join-token`: caller must be a member, the meeting must not be `ended`
 | `GET /meetings/{id}/approvals` | `status` (optional, for example `pending`) | `{items: [approval]}` |
 | `POST /approvals/{id}/decision` | `decision` (`approve` or `reject`), `note` (optional) | `approval`, host only |
 
-`approval`: `id`, `meeting_id`, `requested_by` (agent name), `action_type`, `summary` (text the human reads), `params`, `status`, `expires_at`, `decided_by`, `decided_at`.
+`approval`: `id`, `meeting_id`, `requested_by` (agent name), `action_type`, `tool_key`, `summary` (text the human reads), `params`, `status`, `result_code` (set when execution fails, for example `outcome_unknown`), `expires_at`, `decided_by`, `decided_at`.
 
-Android must show `summary` and never build its own wording from `params`, so the agent cannot hide what it is about to do. The backend writes `summary` itself from a fixed template for each `action_type`, filled with validated `params`. A worker proposes only `action_type` and `params`, so the agent's model cannot write the text the human reads.
+Android must show `summary` and never build its own wording from `params`, so the agent cannot hide what it is about to do. The backend writes `summary` itself from a fixed template for each `action_type`, filled with validated `params`. A worker proposes only `action_type` and `params`, so the agent's model cannot write the text the human reads. A tool from an MCP server follows the same rule: it cannot be granted to an agent unless the backend has a summary template for it, and the template shows parameter values quoted and in full. When `result_code` is `outcome_unknown`, the card tells the host to check the outside system before retrying.
 
 ### Tasks
 
@@ -154,7 +167,7 @@ Participant attributes the backend puts in the token or the hub sets (Verify tha
 | Attribute | Set by | Values |
 |---|---|---|
 | `app.role` | token | `human` or `agent` |
-| `app.agent_key` | token | catalog key, for example `meeting_assistant` |
+| `app.agent_key` | token | catalog key, for example `meeting_assistant`, or `custom` for a user-made agent |
 | `app.agent_state` | the hub, for each persona | `idle`, `listening`, `thinking`, `speaking`, `failed` |
 | `app.listening` | token | `true` for an agent with `can_listen` |
 

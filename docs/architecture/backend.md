@@ -180,6 +180,26 @@ flowchart TD
 
 Rules: tool output is never sent straight to speech, only the reporter's words. Every run has a timeout and a step limit. Duplicate tasks are caught by a key built from the meeting, the action type and a hash of the params. The backend owns approval deadlines and moves an approval to `expired` itself. Actions that change anything outside the model run only after the backend confirms an `approved` approval, and the backend performs approval-gated actions itself through `POST /internal/v1/approvals/{id}/execute`.
 
+### From fixed nodes to one executor (M9)
+
+The diagram above shows the first two agents. The build in M9 is one generic executor, so a user-made agent in M10 needs no new graph. The Research agent and Task agent are seed rows that differ only in instructions and tool grants.
+
+```mermaid
+flowchart TD
+    START([Delegated request]) --> LOAD[Load the agent's config snapshot]
+    LOAD --> LOOP{LLM tool loop<br/>max 6 steps, 45 seconds}
+    LOOP -- "read tool" --> INVOKE[Backend invoke route<br/>built-in or MCP, result size-capped]
+    INVOKE --> LOOP
+    LOOP -- "write tool" --> APPROVAL[Approval node<br/>backend writes the summary, pause at checkpoint]
+    APPROVAL -- "approved" --> EXEC[Backend execute route]
+    APPROVAL -- "rejected or expired" --> REPORT
+    EXEC --> REPORT[Reporter<br/>writes the words]
+    LOOP -- "answer ready or limit hit" --> REPORT
+    REPORT --> DONE([End])
+```
+
+Tool results go back to the model as marked untrusted data and are never spoken. Memory notes are loaded into the prompt when the persona starts, so the fast lane needs no extra call. The memory writer is a separate backend job that runs when an agent is removed or the meeting ends. Rules and trade-offs are in the [design doc, section 4.4](../superpowers/specs/2026-12-22-ai-meeting-platform-design.md).
+
 The catalog of personas, their tools and which tools need approval is in the [backend guide](../backend-guide.md), section 7.
 
 ## 7. Data model relationships
@@ -203,9 +223,15 @@ erDiagram
     approvals ||--o| tasks : creates
     meetings ||--o{ graph_runs : tracks
     approvals ||--o| graph_runs : pauses
+    users ||--o{ agent_definitions : owns
+    agent_definitions ||--o{ agent_tool_grants : grants
+    agent_definitions ||--o{ agent_memories : remembers
+    meetings ||--o{ agent_memories : sourced_from
 ```
 
-Ownership of facts: PostgreSQL is the record for transcript, approvals, agent status, artifacts and tasks. Real-time messages and participant attributes are notifications and live state only.
+The last four relationships arrive in M10. Deleting a meeting's data removes the `agent_memories` rows whose `source_meeting_id` points at it.
+
+Ownership of facts: PostgreSQL is the record for transcript, approvals, agent status, artifacts, tasks and agent memory. Real-time messages and participant attributes are notifications and live state only.
 
 ## 8. Concurrency and failure
 

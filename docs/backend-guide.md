@@ -118,6 +118,21 @@ The graph runs inside the hub process as an async task, one per request, and its
 
 Every persona's fast-lane call includes a `delegate(task, target)` tool. If the model calls it, the request goes to the slow lane, and the router picks the target persona. If the target persona is in the room, it works and speaks the result. If it is not, the delegating persona says so and the host is invited to add it. Delegation never starts a persona by itself.
 
+### Custom agents, tools and memory (Proposed, to confirm)
+
+The catalog above is the seed data. Custom agents, tools, MCP and memory are designed in the [design doc, section 4.4](superpowers/specs/2026-12-22-ai-meeting-platform-design.md), and built in M10 and M11. What this guide needs to carry is the rules that touch the hub and the internal channel.
+
+- The hub reads each persona's behavior from `meeting_agents.config_snapshot`, copied from the definition when the persona starts. It never branches on `key`. `persona.start` carries ids only, because control messages are limited to 15 KiB, and the hub fetches the snapshot through `GET /internal/v1/meetings/{id}/config`.
+- One tool registry in backend code and config covers built-in and MCP tools. Each entry has a key, a parameter schema, a timeout and a risk of `read` or `write`. Config sets the risk. A `write` tool always needs an approval, and it cannot be granted without a summary template.
+- Tools run in the backend, including the MCP client. The hub calls `POST /internal/v1/meeting-agents/{id}/tools/{tool_key}/invoke`. The backend checks that the meeting is live, the agent is active, the tool is in the snapshot and enabled, and its risk is `read`. A `write` tool goes through `approvals` and `execute`. The invoke result is size-capped and marked as untrusted data in the prompt.
+- The slow lane is one generic executor: load the snapshot, run an LLM tool loop over that agent's grants (at most 6 steps and 45 seconds, not counting approval waits), pause on a write, then report. It replaces the fixed Research and Task nodes. Keep scripted tests for the two built-ins, because a generic loop is less predictable than fixed nodes.
+- The fast lane still has only `delegate`. A persona that needs a tool says a short acknowledgement and hands over. Memory notes are already in its prompt, so recall costs no round trip.
+- MCP servers come from an allowlist file in deployment config. HTTP only, no redirects, 10 second timeout, one retry for reads and none for writes, three failures mark a server unavailable for a minute, and a changed schema hash disables a tool until reviewed. A write that times out after it started ends as `execution_failed` with `result_code: outcome_unknown`. Verify the current MCP transports and SDK before building.
+- Memory is written only by a backend job that runs when an agent is removed or the meeting ends. It reads human speech and executed approvals in the agent's active window (`start_seq` to `end_seq`), never the agent's own speech or raw tool output. The job checks `data_deleted_at` in its insert transaction. Notes load into the prompt at persona start, newest 50, as data.
+- Deleting a meeting's data also deletes the notes it produced, and clears LangGraph checkpoints, tool results and approval parameters for that meeting.
+- The hub's LangGraph checkpointer connects with its own database role that cannot read or write application tables. The backend is the authority on approvals, so a faulty worker must not be able to edit them.
+- Voice ids are ours (such as `warm_1`) and map to provider voices in `common/providers`. A missing mapping falls back to the default voice. Preview clips are static files made by a script.
+
 ## 8. Internal channel between backend and workers
 
 Workers talk to the backend over HTTP on an internal path, and the backend talks to the hub through control messages. Neither is part of the public contract with Android.
@@ -133,6 +148,7 @@ Authentication is a shared service token in a header, from the environment, and 
 | `POST /internal/v1/meeting-agents/{id}/status` | Report `starting`, `active`, `failed`, `removed` with an error |
 | `POST /internal/v1/meeting-agents/{id}/token` | Mint a LiveKit token for that persona |
 | `POST /internal/v1/meetings/{id}/approvals` | Propose an action with `action_type` and `params`. The backend validates `params`, writes the `summary` from its template and sets `expires_at`. |
+| `POST /internal/v1/meeting-agents/{id}/tools/{tool_key}/invoke` | Run a `read` tool for a persona. Rejected for `write` tools, which go through approvals. Added in M9 for built-ins and M11 for MCP. |
 | `POST /internal/v1/approvals/{id}/execute` | The backend checks the approval is `approved` and not expired, performs the action itself (for `create_task`, it inserts the `tasks` row) in one transaction, and sets `executed` or `execution_failed`. Workers never perform approval-gated actions on their own. |
 | `GET /internal/v1/meetings/{id}/pending-commands` | Fallback for recovering lost control messages |
 

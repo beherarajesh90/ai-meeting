@@ -28,6 +28,7 @@ Goals:
 - A user can add and remove AI agents during a live call, and the agents appear in the participant list with a clear AI label and live state.
 - Agents produce a live transcript with speaker names, answer spoken questions aloud when addressed, and leave a summary with decisions and action items.
 - At least two specialist agents cooperate through an orchestrator, with a human approval step before one of them acts.
+- A user can create their own agent (what it does, its voice, the tools it may use, whether it keeps memory), add it to a call they host, and find that it remembers earlier meetings. See section 4.4. This arrives after the first agents work, in M10 and M11.
 - The work splits fairly. Each person has hard problems in every stretch of the roadmap, not only in some of them.
 - The whole system runs locally from `docker compose up` (LiveKit, PostgreSQL, and the backend through a compose profile, so the Android developer does not need Python installed) plus the agent processes, and can move to a small VPS later.
 
@@ -38,6 +39,7 @@ Non-goals for the first release (all Proposed unless noted):
 - Screen sharing.
 - Agents that speak without being addressed.
 - Calendar integration, third-party task trackers, payments, organizations or teams.
+- Sharing a custom agent with other users, a public agent store, typing an MCP server URL into the app, and per-user MCP credentials (see section 4.4).
 - Supporting more than a handful of concurrent rooms.
 - Pixel-perfect parity with Meet or Zoom.
 
@@ -48,6 +50,8 @@ Anti-goals, meaning outcomes that make the project a failure even if it technica
 - An agent performs an external action without a human approving it.
 - The call breaks when the backend or an agent crashes.
 - The Android app holds a LiveKit API secret or any privileged credential.
+- An agent remembers something about a person that they cannot see, correct or make it forget.
+- A custom agent or a tool server it uses acts outside Quorum without a human approving it.
 - The two halves can only be tested together, so one person is blocked waiting for the other.
 
 ## 3. Constraints
@@ -91,6 +95,38 @@ What decides the lane, and what delegation means (Proposed, to confirm). The fir
 ### 4.3 Repo and collaboration
 
 Agreed: one monorepo with a generated API contract. Details are in [repo and workflow](../../repo-and-workflow.md).
+
+### 4.4 Custom agents, tools, MCP and memory (Proposed, to confirm)
+
+The three built-in personas are the first rows of a catalog, not the whole feature. A user can create an agent such as a "Travel Planner" for a Goa trip, add it to a call they host, talk to it, and expect it to remember the trip next week. This section is the design for that. It was added after the first drafts, so the milestones that build it come after M9 (see the [roadmap](../../roadmap.md)).
+
+Decisions, each with its main trade-off:
+
+| Topic | Decision | Trade-off |
+|---|---|---|
+| Ownership | Built-in agents are seed rows with no owner, and any host can add them. A custom agent is private to its owner, and only the owner can add it, and only to a meeting they host. The owner is then the one person who approves its actions, owns its memory and can delete its data. | No sharing. Nobody can use another person's credentials or memory by accident. |
+| One code path | Built-in and custom agents are the same kind of row. When a persona starts, the backend copies the agent's configuration into `meeting_agents.config_snapshot`, and the hub reads behavior only from that snapshot. The hub never branches on `key`. | Edits to an agent apply the next time it is added to a meeting. In exchange, recovery after a hub crash is consistent and old transcripts keep the names they had. |
+| Prompt | The owner's instructions sit inside a platform preamble the owner cannot edit: it says the agent is an AI, speaks only when addressed, and treats tool output and memory as data, never as instructions. | An owner cannot make an agent claim to be human or ignore approvals. |
+| Limits | 10 agents per user, 4,000 characters of instructions, 5 aliases, 8 tools per agent. The 3 agents per room limit stays. Built-in names are reserved. A name that clashes with an agent already in the room returns `409 agent_name_conflict`. | Small numbers, easy to raise. |
+| Tool registry | One registry in backend code and config covers built-in and MCP tools. Each tool has a key, a parameter schema, a timeout and a risk: `read` or `write`. Our config sets the risk, never the tool server's own labels. Every `write` tool needs an approval, and neither the owner nor the model can turn that off. A write tool needs a backend summary template before it can be granted, so the approval text is still written by the backend and never by the agent. | A tool that is read in spirit but mislabeled in config would run without approval, so risk is reviewed in a pull request. |
+| Where tools run | In the backend. The hub calls an internal invoke route, and the backend checks that the meeting is live, the agent is active, the tool is in the snapshot and still enabled, and the risk is `read`. Writes go only through approve, then execute. Tool results are size-capped, passed to the model as marked untrusted data, and never spoken directly. The reporter step writes the words. | If the backend is down, tools stop. The call continues. |
+| MCP | The MCP client runs in the backend process. HTTP transport only, to compose services or fixed remote URLs, with no child processes. Servers come from an allowlist in deployment config that names each server, its URL, its permitted tools, their risk and summary templates. Users pick from that list and never type a URL, which removes server-side request forgery from user input. Redirects are refused. Tool lists are discovered at startup and every 10 minutes, and a tool whose schema hash differs from the reviewed one is disabled. Verify the current MCP transports and SDK before building. | Adding a server is a pull request. In exchange, there is no way for a user to point the backend at an internal address. |
+| MCP credentials | Version one supports servers that need none, or one deployment key from the environment. Per-user credentials are deferred. When added, they are stored encrypted in the backend and never reach Android or the hub. | A calendar-style server that needs a user's login waits. |
+| MCP failure | 10 second timeout, one retry for reads, none for writes. After 3 failures the server is marked unavailable for a minute. The agent says it could not reach the tool and nothing else is affected. A write whose outcome is unknown (timeout or crash after the call started) becomes `execution_failed` with `result_code: outcome_unknown`, and the card tells the host to check before retrying. | A remote write cannot be made a single transaction, so the app says so honestly. |
+| Lanes | The fast lane keeps its one tool, `delegate`, which may target the agent itself. Memory is already in the prompt, so recalling a note costs no round trip. If a tool is needed, the agent speaks a short acknowledgement inside the 2 second target and the slow lane takes over, with a limit of 6 steps and 45 seconds not counting approval waits. One generic executor replaces the fixed Research and Task nodes: load the snapshot, run an LLM tool loop over that agent's grants, pause for approval on a write, then report. The Research agent and Task agent become seed rows with `web_search` and `create_task`. | Less predictable than fixed nodes, so keep scripted tests for both built-ins. |
+| Voice | The backend exposes our own voice ids (such as `warm_1`), mapped to provider voices in `common/providers`. Previews are static clips generated once per voice by a script, so a tap costs nothing. A missing mapping falls back to the default voice. | A short curated list, and no voice cloning. |
+
+Memory:
+
+- Scope is per agent. A note is up to 300 characters with a kind (`decision`, `preference`, `open_question` or `done`), the meeting it came from, and a link to the note it replaced. The newest 50 active notes are loaded into the prompt when the persona starts. That fits a prompt, so there is no vector search or full text search in the first version. Older notes drop out of recall until someone needs search.
+- A backend job is the only writer. It runs when the agent is removed or the meeting ends, over the transcript segments from that agent's active period. It reads human speech and executed approvals, never the agent's own speech or raw tool output. "Remember that the budget is 60,000" works because the job sees the sentence. An agent's suggestion is remembered only if a human confirms it aloud. New notes supersede old ones and never merge, so deleting stays exact.
+- The owner can view, edit, forget one note or forget all. Each note keeps its source meeting, even after an edit.
+- When the host deletes a meeting's data, the notes that came from that meeting are deleted too, and a note it had superseded becomes active again. The job rechecks `data_deleted_at` in the same transaction as its insert. The deletion must also clear LangGraph checkpoints, tool results and approval parameters for that meeting, which the earlier drafts did not cover.
+- The 30 day retention removes transcripts. Notes stay until the owner or the host deletes them, because the feature cannot work otherwise. This is a change to the retention rule and needs the project owner's agreement.
+- Other people in the call must know. The join notice and the in-call dialog say that an agent "keeps notes after this meeting". Adding an agent to a call with different people can reveal earlier notes, so the host gets a warning and a per-meeting `use_memory` switch that stops both reading and writing.
+- A person can say a false "decision" out loud and the job may store it. Notes are loaded as data, show their source meeting, can be edited and forgotten, and cannot grant tools or approve anything.
+
+What this changes elsewhere: `agent_definitions` and `meeting_agents` gain columns, and `agent_tool_grants` and `agent_memories` are new (section 8). The contract gains agent CRUD, tool, MCP server, voice and memory routes, and `capabilities` shrinks to `listen` and `speak` (see [contracts](../../contracts.md)). The LangGraph checkpointer gets its own database role with no access to application tables, because the backend, not the worker, is the authority on approvals.
 
 ## 5. System overview
 
@@ -232,16 +268,18 @@ PostgreSQL, accessed through SQLAlchemy 2 (async) with Alembic migrations. Colum
 | `meetings` | id, host_id, title, join_code (unique), status, livekit_room, transcript_seq, artifact_status, data_deleted_at, created_at, updated_at, started_at, ended_at | `status` is `created`, `live` or `ended`. `transcript_seq` is the counter used to give each segment its sequence number inside one transaction. `artifact_status` is `none`, `generating`, `ready` or `failed`. `data_deleted_at` is set when the host deletes the meeting's data or retention removes it. |
 | `meeting_members` | meeting_id, user_id, role | Role is `host` or `member`. Joining with a code creates a member row. |
 | `participant_sessions` | id, meeting_id, user_id, joined_at, left_at | Filled from LiveKit webhooks. |
-| `agent_definitions` | id, key, name, aliases, description, persona_prompt, voice, capabilities, tools, enabled | The catalog. `tools` lists tool names, each flagged as needing approval or not. |
-| `meeting_agents` | id, meeting_id, agent_definition_id, added_by, status, livekit_identity, can_listen, can_speak, error, created_at, removed_at | One active row per definition per meeting. Status values are in [contracts](../../contracts.md). |
+| `agent_definitions` | id, key, owner_id, name, aliases, description, instructions, voice_id, capabilities, memory_enabled, enabled, deleted_at | The catalog. Built-ins have a null `owner_id`. `key` is null for custom agents. Delete is soft, and returns `409 agent_in_use` while the agent is in a meeting. Tool grants live in `agent_tool_grants` (see 4.4). |
+| `agent_tool_grants` | agent_definition_id, tool_key | Which registry tools an agent may use. Whether a tool needs approval comes from the registry risk, not from this table. |
+| `agent_memories` | id, agent_definition_id, source_meeting_id, kind, text, supersedes_id, edited_at, created_at | Short notes. See 4.4 for who writes them and how deletion cascades. |
+| `meeting_agents` | id, meeting_id, agent_definition_id, added_by, name, config_snapshot, use_memory, start_seq, end_seq, memory_status, status, livekit_identity, can_listen, can_speak, error, created_at, removed_at | One active row per definition per meeting. Status values are in [contracts](../../contracts.md). |
 | `transcript_segments` | id, meeting_id, seq, segment_key, speaker_kind, speaker_id, text, links, interrupted, started_at_ms, ended_at_ms, created_at | Unique on (meeting_id, seq) and on (meeting_id, segment_key), so a retried append returns the existing row. `speaker_id` is the user id for a human and the `meeting_agents` id for an agent, never a LiveKit identity. Final segments only. Partial text is real-time only. |
 | `artifacts` | id, meeting_id, kind, content, created_by_agent, created_at | Kind is `summary`, `decision` or `action_item`. |
-| `approvals` | id, meeting_id, requested_by_agent, action_type, params, status, decided_by, decided_at, expires_at, result | State machine in [contracts](../../contracts.md). |
+| `approvals` | id, meeting_id, requested_by_agent, action_type, tool_key, params, status, decided_by, decided_at, expires_at, execution_started_at, result_code, result | State machine in [contracts](../../contracts.md). |
 | `tasks` | id, meeting_id, title, assignee_user_id, due_date, status, source_approval_id | Our own table, so the Task agent needs no external tracker (Proposed). An `action_item` artifact is text produced by the summary at meeting end. A `tasks` row is created only when an approval for `create_task` is executed, and links back through `source_approval_id`. The two stay separate in the first release. |
 | `graph_runs` | id, meeting_id, requested_by_agent, status, approval_id, created_at | Status is `running`, `waiting_approval`, `done` or `cancelled`. Lets a new hub find work to resume. |
 | LangGraph checkpoint tables | managed by the checkpointer | Lets approvals pause and resume across restarts. |
 
-Retention (Proposed): transcripts and artifacts are kept 30 days after the meeting ends, and the host can delete a meeting's data earlier. No audio or video is stored.
+Retention (Proposed): transcripts and artifacts are kept 30 days after the meeting ends, and the host can delete a meeting's data earlier. No audio or video is stored. Agent memory notes are the one exception: they outlive the transcript they came from, until the owner or the host deletes them (section 4.4, to confirm).
 
 ## 9. Permissions
 
@@ -255,6 +293,10 @@ Retention (Proposed): transcripts and artifacts are kept 30 days after the meeti
 | End meeting | yes | no | no |
 | Read transcript and artifacts | yes | yes | no |
 | Delete meeting data | yes | no | no |
+| Create, edit or delete a custom agent | owner only | owner only | no |
+| Add a custom agent to a meeting | only the owner, and only as host | no | no |
+| View, edit or forget an agent's memory | owner only | no | no |
+| Delete notes that came from a meeting | host, by deleting the meeting's data | no | no |
 
 Agent capabilities are stored per `meeting_agents` row (`can_listen`, `can_speak`) and per tool. A tool marked as needing approval can only run after an `approved` approval row exists. The backend checks this when the worker asks to execute, so a faulty worker cannot skip it.
 
@@ -269,6 +311,7 @@ LiveKit token grants for a human (Proposed): `roomJoin` for the one room named i
 - Transcription starts as soon as an agent with `can_listen` becomes `active`. Before that, the host confirms a dialog saying the agent will listen to and transcribe everyone. Other participants are told immediately, as above. There is no acknowledgement route. Tapping through the join notice is remembered on the phone only (Proposed, to confirm).
 - When the last listening agent is removed, the hub stops all STT streams and the banner goes away.
 - Agents subscribe only to human audio tracks. Agent speech enters the transcript from its text, not by listening to it again. Agents do not subscribe to video in this release.
+- If an agent keeps memory, the join notice and the in-call dialog say "keeps notes after this meeting". The host can switch memory off for one meeting (`use_memory`), which stops both reading and writing.
 - No audio or video is stored. Transcript text is stored under the retention rule in section 8.
 
 ## 11. Failure modes
@@ -283,6 +326,9 @@ LiveKit token grants for a human (Proposed): `roomJoin` for the one room named i
 | TTS fails | The reply is posted as text in the transcript and no speech is published. |
 | Two agents want to speak | The speaking lock allows one speaker and queues at most one reply. A human starting to speak interrupts and clears it. |
 | Duplicate add-agent request | A unique constraint on active (meeting, definition) returns the existing row. |
+| MCP server is slow or down | The tool call times out after 10 seconds. After 3 failures the server is unavailable for a minute. The agent says it could not reach the tool, and the call and other agents are unaffected. |
+| A write tool times out after it started | The approval becomes `execution_failed` with `result_code: outcome_unknown`. The card tells the host to check before retrying. |
+| Memory job fails | The meeting is unaffected. `meeting_agents.memory_status` shows `failed`, the job is retried, and the owner sees the notes that exist. |
 | Approval times out | After 10 minutes it moves to `expired` and the graph resumes on its "not approved" branch. |
 | Meeting ends with approvals pending | They move to `expired`. |
 | Forged real-time message from a human | The app ignores it, because the sender is not an agent identity. |
@@ -291,7 +337,7 @@ LiveKit token grants for a human (Proposed): `roomJoin` for the one room named i
 
 ## 12. Open decisions and proposed defaults
 
-These are the ten open decisions from section 11 of the handoff. Nothing here is Agreed yet. The roadmap assumes the defaults, so changing one means updating the milestone that uses it.
+These are the ten open decisions from section 11 of the handoff, plus three added with the custom agent design (11 to 13). Nothing here is Agreed yet. The roadmap assumes the defaults, so changing one means updating the milestone that uses it.
 
 | # | Decision | Proposed default | Why |
 |---|---|---|---|
@@ -305,6 +351,9 @@ These are the ten open decisions from section 11 of the handoff. Nothing here is
 | 8 | First tools | Web search for the Research agent and an internal task table for the Task agent | Shows both a no-approval tool and an approval-gated one, with no external accounts. |
 | 9 | Auth | Email and password, short-lived access token, rotating refresh token | No third-party dependency. Google sign-in is a later extra. |
 | 10 | Scale | One to three concurrent rooms, under ten connections total | Matches a laptop or the smallest VPS. Load-test before claiming more. |
+| 11 | Custom agents | Owner-only, private, no sharing | One person owns approvals, credentials and memory. Section 4.4. |
+| 12 | MCP servers | Deployment allowlist only, no per-user credentials in version one | Removes request forgery from user input and keeps secrets in the backend. |
+| 13 | Agent memory retention | Notes outlive the 30 day transcript limit until the owner or host deletes them | The feature needs it. Needs the project owner's agreement. |
 
 ## 13. Risks and spikes
 
