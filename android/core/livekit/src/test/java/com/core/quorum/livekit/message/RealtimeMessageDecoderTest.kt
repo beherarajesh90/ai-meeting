@@ -386,7 +386,7 @@ class RealtimeMessageDecoderTest {
         val raw =
             envelope(
                 type = "agent.activity",
-                payload = """{"meeting_agent_id":"ma-1","string":"Searching docs"}""",
+                payload = """{"meeting_agent_id":"ma-1","text":"Searching docs"}""",
             )
 
         val result = decoder.decode(AGENT_SENDER, MEETING_ID, raw)
@@ -399,7 +399,7 @@ class RealtimeMessageDecoderTest {
                 payload =
                     RealtimeMessage.AgentActivityPayload(
                         meetingAgentId = "ma-1",
-                        string = "Searching docs",
+                        text = "Searching docs",
                     ),
             ),
             result,

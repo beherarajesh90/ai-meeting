@@ -1,5 +1,6 @@
 package com.quorum.common.network.api
 
+import com.quorum.common.network.generated.model.ErrorResponse
 import com.quorum.core.common.result.AppError
 import com.quorum.core.common.result.Result
 import kotlinx.coroutines.CancellationException
@@ -34,14 +35,14 @@ fun HttpException.toApiError(json: Json): AppError.Api {
     val parsed =
         rawBody?.let {
             try {
-                json.decodeFromString<ApiErrorResponse>(it).errorBody
+                json.decodeFromString<ErrorResponse>(it).error
             } catch (_: Exception) {
                 null
             }
         }
 
     return AppError.Api(
-        code = parsed?.code?.toString() ?: "http_${code()}",
+        code = parsed?.code ?: "http_${code()}",
         httpStatus = code(),
         message = parsed?.message ?: message(),
         requestId = parsed?.requestId,

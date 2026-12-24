@@ -1,6 +1,7 @@
 package com.quorum.common.network.auth
 
 import com.quorum.common.network.interceptor.isPublicUrl
+import com.quorum.core.common.result.AppError
 import com.quorum.core.common.result.Result
 import okhttp3.Authenticator
 import okhttp3.Request
@@ -47,14 +48,18 @@ class TokenRefreshAuthenticator(
                     response.request
                         .newBuilder()
                         .header(
-                            "Authentication",
+                            "Authorization",
                             "Bearer ${result.data.accessToken}",
                         ).build()
                 }
 
                 is Result.Error -> {
-                    tokenStore.clearAuthTokens()
-                    tokenStore.onSessionExpired()
+                    val isUnauthorized =
+                        result.error is AppError.Api && (result.error as AppError.Api).httpStatus == 401
+                    if (isUnauthorized) {
+                        tokenStore.clearAuthTokens()
+                        tokenStore.onSessionExpired()
+                    }
                     null
                 }
             }
@@ -66,7 +71,7 @@ class TokenRefreshAuthenticator(
         var priorRequest = response.priorResponse
         while (priorRequest != null) {
             count++
-            priorRequest = response.priorResponse
+            priorRequest = priorRequest.priorResponse
         }
         return count
     }

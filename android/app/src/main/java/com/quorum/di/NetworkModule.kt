@@ -35,7 +35,8 @@ object NetworkModule {
     @Singleton
     fun providesNetworkConfig(): NetworkConfig =
         NetworkConfig(
-            baseUrl = if (BuildConfig.DEBUG) "http://10.0.2.2:8000/api/v1/" else "https://api.example.com/api/v1/",
+            // Host root only: generated OpenAPI paths already include api/v1/.
+            baseUrl = if (BuildConfig.DEBUG) "http://10.0.2.2:8000/" else "https://api.example.com/",
         )
 
     @Provides

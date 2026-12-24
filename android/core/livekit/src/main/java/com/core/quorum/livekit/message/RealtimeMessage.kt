@@ -108,7 +108,7 @@ sealed interface RealtimeMessage {
     @Serializable
     data class AgentActivityPayload(
         @SerialName("meeting_agent_id") val meetingAgentId: String,
-        val string: String,
+        val text: String,
     )
 
     data class AgentActivity(

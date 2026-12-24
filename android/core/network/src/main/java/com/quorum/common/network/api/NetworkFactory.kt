@@ -18,7 +18,7 @@ class NetworkFactory {
         HttpLoggingInterceptor().apply {
             level =
                 if (isDebug) {
-                    HttpLoggingInterceptor.Level.BODY
+                    HttpLoggingInterceptor.Level.BASIC
                 } else {
                     HttpLoggingInterceptor.Level.NONE
                 }

@@ -6,5 +6,4 @@ fun createNetworkJson(): Json =
     Json {
         ignoreUnknownKeys = true
         explicitNulls = true
-        coerceInputValues = true
     }
