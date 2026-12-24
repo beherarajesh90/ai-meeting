@@ -8,7 +8,8 @@
     "agents": [
       {
         "meeting_agent_id": "a1b2c3d4-0000-4000-8000-000000000001",
-        "name": "Meeting Assistant"
+        "name": "Meeting Assistant",
+        "uses_memory": false
       }
     ]
   }

@@ -47,12 +47,13 @@ def test_ready_is_503_and_names_the_failing_dependency(failing: str) -> None:
     checks[failing] = down
     response = client_with(**checks).get("/ready")
     assert response.status_code == 503
-    body = response.json()
-    assert body["status"] == "unavailable"
-    assert body["checks"][failing] == "down"
+    error = response.json()["error"]
+    assert error["code"] == "dependency_unavailable"
+    assert error["request_id"] is None
+    assert error["details"]["checks"][failing] == "down"
 
 
 def test_ready_treats_a_check_that_raises_as_down() -> None:
     response = client_with(database=boom, livekit=ok).get("/ready")
     assert response.status_code == 503
-    assert response.json()["checks"]["database"] == "down"
+    assert response.json()["error"]["details"]["checks"]["database"] == "down"

@@ -53,6 +53,7 @@ class JoinMeetingRequest(BaseModel):
 class AgentNotice(BaseModel):
     meeting_agent_id: UUID
     name: str
+    uses_memory: bool
 
 
 class AiNotice(BaseModel):

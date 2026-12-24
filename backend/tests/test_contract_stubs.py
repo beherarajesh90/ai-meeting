@@ -95,7 +95,7 @@ PUBLIC = {
 }
 
 
-def test_every_route_except_the_public_ones_requires_a_bearer_token() -> None:
+def test_every_route_except_the_public_ones_declares_bearer_security() -> None:
     schema = create_app(readiness_checks={}).openapi()
     for path, item in schema["paths"].items():
         for method, operation in item.items():
@@ -116,3 +116,16 @@ def test_list_example_has_distinct_ids_and_codes() -> None:
     assert len({m["id"] for m in items}) == len(items)
     assert len({m["join_code"] for m in items}) == len(items)
     assert all(m["created_at"] <= (m["ended_at"] or m["created_at"]) for m in items)
+
+
+def test_ready_documents_both_outcomes_with_the_contract_error_shape() -> None:
+    responses = create_app(readiness_checks={}).openapi()["paths"]["/ready"]["get"]["responses"]
+    assert set(responses) == {"200", "503"}
+    assert responses["503"]["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/ErrorResponse"
+    }
+
+
+def test_error_body_always_carries_details_and_request_id() -> None:
+    schema = create_app(readiness_checks={}).openapi()["components"]["schemas"]["ErrorBody"]
+    assert set(schema["required"]) == {"code", "message", "details", "request_id"}

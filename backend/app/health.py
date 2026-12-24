@@ -1,9 +1,18 @@
 import asyncio
 from collections.abc import Awaitable, Callable, Mapping
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter
+from fastapi.responses import JSONResponse, Response
+from pydantic import BaseModel
+
+from app.errors import ErrorResponse, error_response
 
 ReadinessCheck = Callable[[], Awaitable[bool]]
+
+
+class ReadyReport(BaseModel):
+    status: str
+    checks: dict[str, str]
 
 
 async def _run(check: ReadinessCheck) -> str:
@@ -20,14 +29,26 @@ def build_router(checks: Mapping[str, ReadinessCheck]) -> APIRouter:
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    @router.get("/ready")
-    async def ready(response: Response) -> dict[str, object]:
+    @router.get(
+        "/ready",
+        response_model=None,
+        responses={
+            200: {"model": ReadyReport},
+            503: {
+                "model": ErrorResponse,
+                "description": "dependency_unavailable. details.checks names each dependency "
+                "and whether it is ok or down.",
+            },
+        },
+    )
+    async def ready() -> Response:
         names = list(checks)
         results = await asyncio.gather(*(_run(checks[name]) for name in names))
         report = dict(zip(names, results, strict=True))
-        healthy = all(value == "ok" for value in report.values())
-        if not healthy:
-            response.status_code = 503
-        return {"status": "ok" if healthy else "unavailable", "checks": report}
+        if all(value == "ok" for value in report.values()):
+            return JSONResponse({"status": "ok", "checks": report})
+        return error_response(
+            503, "dependency_unavailable", "A dependency is not ready.", {"checks": report}
+        )
 
     return router

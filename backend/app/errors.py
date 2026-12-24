@@ -11,8 +11,9 @@ from pydantic import BaseModel
 class ErrorBody(BaseModel):
     code: str
     message: str
-    details: dict[str, Any] = {}
-    request_id: str | None = None
+    details: dict[str, Any]
+    # Null until request ids arrive in M1. The key is always present, as the contract shows.
+    request_id: str | None
 
 
 class ErrorResponse(BaseModel):
@@ -22,7 +23,9 @@ class ErrorResponse(BaseModel):
 def error_response(
     status_code: int, code: str, message: str, details: dict[str, Any] | None = None
 ) -> JSONResponse:
-    body = ErrorResponse(error=ErrorBody(code=code, message=message, details=details or {}))
+    body = ErrorResponse(
+        error=ErrorBody(code=code, message=message, details=details or {}, request_id=None)
+    )
     return JSONResponse(status_code=status_code, content=body.model_dump())
 
 
@@ -49,7 +52,6 @@ def use_contract_errors_in_openapi(app: FastAPI) -> None:
         components = schema.setdefault("components", {}).setdefault("schemas", {})
         components.pop("HTTPValidationError", None)
         components.pop("ValidationError", None)
-        ref = {"$ref": "#/components/schemas/ErrorResponse"}
         for path_item in schema.get("paths", {}).values():
             for operation in path_item.values():
                 responses = operation.get("responses", {})
@@ -60,7 +62,11 @@ def use_contract_errors_in_openapi(app: FastAPI) -> None:
                         "description": (
                             f"validation_error, or {existing}" if existing else "validation_error"
                         ),
-                        "content": {"application/json": {"schema": ref}},
+                        "content": {
+                            "application/json": {
+                                "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+                            }
+                        },
                     }
         app.openapi_schema = schema
         return schema

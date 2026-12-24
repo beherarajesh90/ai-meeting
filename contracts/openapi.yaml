@@ -31,9 +31,14 @@ paths:
           content:
             application/json:
               schema:
-                additionalProperties: true
-                type: object
-                title: Response Ready
+                $ref: '#/components/schemas/ReadyReport'
+        '503':
+          description: dependency_unavailable. details.checks names each dependency and whether it is
+            ok or down.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/auth/register:
     post:
       tags:
@@ -69,7 +74,7 @@ paths:
           description: validation_error
           content:
             application/json:
-              schema: &id001
+              schema:
                 $ref: '#/components/schemas/ErrorResponse'
   /api/v1/auth/login:
     post:
@@ -106,7 +111,8 @@ paths:
           description: validation_error
           content:
             application/json:
-              schema: *id001
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/auth/refresh:
     post:
       tags:
@@ -136,7 +142,8 @@ paths:
           description: validation_error
           content:
             application/json:
-              schema: *id001
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/auth/logout:
     post:
       tags:
@@ -162,7 +169,8 @@ paths:
           description: validation_error
           content:
             application/json:
-              schema: *id001
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
       security:
       - HTTPBearer: []
   /api/v1/me:
@@ -217,7 +225,8 @@ paths:
           description: validation_error
           content:
             application/json:
-              schema: *id001
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
     get:
       tags:
       - meetings
@@ -269,7 +278,8 @@ paths:
           description: validation_error
           content:
             application/json:
-              schema: *id001
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/meetings/join:
     post:
       tags:
@@ -299,7 +309,8 @@ paths:
           description: validation_error, or invalid_join_code
           content:
             application/json:
-              schema: *id001
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '409':
           description: meeting_ended or meeting_full
           content:
@@ -353,7 +364,8 @@ paths:
           description: validation_error
           content:
             application/json:
-              schema: *id001
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/meetings/{meeting_id}/join-token:
     post:
       tags:
@@ -411,7 +423,8 @@ paths:
           description: validation_error
           content:
             application/json:
-              schema: *id001
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/meetings/{meeting_id}/end:
     post:
       tags:
@@ -453,7 +466,8 @@ paths:
           description: validation_error
           content:
             application/json:
-              schema: *id001
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/v1/meetings/{meeting_id}/data:
     delete:
       tags:
@@ -495,7 +509,8 @@ paths:
           description: validation_error
           content:
             application/json:
-              schema: *id001
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   schemas:
     AgentNotice:
@@ -507,10 +522,14 @@ components:
         name:
           type: string
           title: Name
+        uses_memory:
+          type: boolean
+          title: Uses Memory
       type: object
       required:
       - meeting_agent_id
       - name
+      - uses_memory
       title: AgentNotice
     AiNotice:
       properties:
@@ -569,7 +588,6 @@ components:
           additionalProperties: true
           type: object
           title: Details
-          default: {}
         request_id:
           anyOf:
           - type: string
@@ -579,6 +597,8 @@ components:
       required:
       - code
       - message
+      - details
+      - request_id
       title: ErrorBody
     ErrorResponse:
       properties:
@@ -731,6 +751,21 @@ components:
       - live
       - ended
       title: MeetingStatus
+    ReadyReport:
+      properties:
+        status:
+          type: string
+          title: Status
+        checks:
+          additionalProperties:
+            type: string
+          type: object
+          title: Checks
+      type: object
+      required:
+      - status
+      - checks
+      title: ReadyReport
     RefreshRequest:
       properties:
         refresh_token:

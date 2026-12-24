@@ -1,6 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # The dev stack keeps its values in infra/compose/.env. Real environment variables win over it.
@@ -21,6 +22,34 @@ class Settings(BaseSettings):
     livekit_api_secret: str
     jwt_secret: str
     internal_service_token: str
+    # Anything other than "dev" refuses the placeholder secrets from .env.example.
+    app_env: str = "production"
+
+    @model_validator(mode="after")
+    def reject_placeholder_secrets(self) -> "Settings":
+        if self.app_env == "dev":
+            return self
+        secrets = {
+            "LIVEKIT_API_KEY": self.livekit_api_key,
+            "LIVEKIT_API_SECRET": self.livekit_api_secret,
+            "JWT_SECRET": self.jwt_secret,
+            "INTERNAL_SERVICE_TOKEN": self.internal_service_token,
+        }
+        bad = [name for name, value in secrets.items() if _is_placeholder(value)]
+        if bad:
+            raise ValueError(
+                f"{', '.join(bad)} still hold development placeholders. "
+                "Set real values, or set APP_ENV=dev on a development machine."
+            )
+        return self
+
+
+PLACEHOLDER_MARKERS = ("replace-me", "devkey", "devsecret", "changeme")
+
+
+def _is_placeholder(value: str) -> bool:
+    lowered = value.lower()
+    return len(value) < 16 or any(marker in lowered for marker in PLACEHOLDER_MARKERS)
 
 
 @lru_cache

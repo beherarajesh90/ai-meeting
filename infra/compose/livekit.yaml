@@ -11,10 +11,8 @@ rtc:
   # One fixed UDP port instead of the 50000-60000 range, which is awkward in Docker Desktop.
   udp_port: 7882
 
-# API key and secret pairs. These are the dev values from .env.example. The backend and
-# the agent workers read the same pair from the environment.
-keys:
-  devkey: devsecret-devsecret-devsecret-0000
+# API keys are not in this file. Compose passes LIVEKIT_API_KEY and LIVEKIT_API_SECRET from .env
+# through the LIVEKIT_KEYS environment variable, so the server and the backend always agree.
 
 logging:
   level: info
