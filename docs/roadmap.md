@@ -41,7 +41,7 @@ Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push
 - [x] Add `.gitignore`, `.gitattributes`, `.editorconfig`, a README and the folder layout with per-folder READMEs
 - [x] Add `CODEOWNERS` with both developers on every path, and the pull request template
 - [x] Turn on branch protection for `main`: one approval, code owner review, no force pushes, squash merge only
-- [ ] The Android developer accepts the repo invitation and clones the repo
+- [x] The Android developer accepts the repo invitation and clones the repo
 - [ ] Both set up Git so line endings match `.gitattributes`
 - [x] Write the CI workflow with the change-detection jobs and the `ci-gate` job (see [repo and workflow](repo-and-workflow.md), section 4)
 - [ ] Add `ci-gate` as a required check on `main`, once it has run green on `main`
@@ -53,7 +53,7 @@ Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push
 - [x] Set up Ruff, a type checker and pytest
 - [x] Choose how OpenAPI is exported and committed, and note it in `docs/decisions/`
 - [x] Write the compose file for LiveKit and PostgreSQL, the LiveKit config and `.env.example`
-- [ ] Run the first-day smoke test from the repo guide and record what happens on Windows in `docs/decisions/`
+- [x] Run the compose half of the first-day smoke test from the repo guide (step 1: LiveKit and PostgreSQL healthy) and record what happens on Windows in `docs/decisions/`
 - [x] Write stub routes and examples for the auth and meetings routes, and export `contracts/openapi.yaml`
 
 ### Android
@@ -62,6 +62,7 @@ Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push
 - [ ] Build and run it on a device or emulator before committing it
 - [ ] Add one passing unit test and one Compose preview
 - [ ] Choose the OpenAPI client generator, generate the client in a Gradle task, and record the decision in `docs/decisions/`
+- [ ] Finish the first-day smoke test on two phones (steps 2 to 4 of the repo guide: LiveKit CLI tokens, both phones join, video and audio both ways, clean leave), against the compose stack
 
 ### Acceptance
 - [ ] Both developers can clone, build their side, push a pull request, see CI go green, and run the compose stack
