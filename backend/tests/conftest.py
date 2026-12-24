@@ -19,11 +19,12 @@ from alembic.config import Config
 from fastapi import FastAPI
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
-from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from sqlalchemy.pool import NullPool
 
 from app.checks import to_asyncpg_dsn
 from app.config import Settings, get_settings
+from app.db.session import build_engine
 from app.main import create_app
 
 DEFAULT_TEST_URL = "postgresql+asyncpg://quorum:quorum@127.0.0.1:5433/quorum_test"
@@ -68,7 +69,7 @@ def test_db_url() -> str:
 @pytest.fixture
 async def engine(test_db_url: str) -> AsyncIterator[AsyncEngine]:
     # NullPool: every test has its own event loop, and a pooled connection belongs to one loop.
-    engine = create_async_engine(test_db_url, poolclass=NullPool)
+    engine = build_engine(test_db_url, poolclass=NullPool)
     name = make_url(test_db_url).database or ""
     assert name.endswith("_test")
     async with engine.begin() as conn:
@@ -143,3 +144,24 @@ async def client(app: FastAPI) -> AsyncIterator[httpx2.AsyncClient]:
     transport = httpx2.ASGITransport(app=app)
     async with httpx2.AsyncClient(transport=transport, base_url="http://test") as http:
         yield http
+
+
+@pytest.fixture
+def offline_app() -> FastAPI:
+    """An app for tests that must never reach a database: invalid input, unknown routes, errors.
+    Settings are supplied here, so the test does not depend on a local .env file, and the
+    database address is a closed port, so a stray query fails loudly."""
+    url = "postgresql+asyncpg://nobody:nobody@127.0.0.1:1/none"
+    offline = Settings(
+        _env_file=None,
+        database_url=url,
+        livekit_api_key="devkey",
+        livekit_api_secret="devsecret-devsecret-devsecret-0000",
+        jwt_secret="test-jwt-secret-0123456789abcdef-0123456789",
+        internal_service_token="test-internal-token-0123456789",
+        app_env="dev",
+    )
+    factory = async_sessionmaker(build_engine(url, poolclass=NullPool), expire_on_commit=False)
+    application = create_app(readiness_checks={}, session_factory=factory)
+    application.dependency_overrides[get_settings] = lambda: offline
+    return application

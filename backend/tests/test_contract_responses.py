@@ -6,9 +6,11 @@ from typing import Any
 import httpx2
 import pytest
 import yaml
+from fastapi import FastAPI
 from jsonschema import Draft202012Validator
 
 from app.export_openapi import OPENAPI_PATH
+from app.main import create_app
 
 API = "/api/v1"
 PASSWORD = "correct horse battery"
@@ -112,6 +114,52 @@ async def test_times_are_utc_with_a_z_suffix(client: httpx2.AsyncClient) -> None
     assert all(UTC_Z.match(stamp) for stamp in stamps), stamps
 
 
-@pytest.mark.parametrize(("method", "template"), [("get", "/health"), ("get", "/ready")])
-def test_health_routes_are_documented(method: str, template: str) -> None:
-    assert method in SPEC["paths"][template]
+MID = "b7e2f9a1-1111-4222-8333-444455556666"
+MEETING = f"{API}/meetings/{{meeting_id}}"
+
+# (method, real path, spec template, body, expected status)
+STUB_CASES: list[tuple[str, str, str, dict[str, Any] | None, int]] = [
+    ("POST", f"{API}/meetings", f"{API}/meetings", {"title": "Sprint planning"}, 201),
+    ("GET", f"{API}/meetings", f"{API}/meetings", None, 200),
+    ("POST", f"{API}/meetings/join", f"{API}/meetings/join", {"join_code": "KQR-482"}, 200),
+    ("GET", f"{API}/meetings/{MID}", MEETING, None, 200),
+    ("POST", f"{API}/meetings/{MID}/join-token", f"{MEETING}/join-token", None, 200),
+    ("POST", f"{API}/meetings/{MID}/end", f"{MEETING}/end", None, 204),
+    ("DELETE", f"{API}/meetings/{MID}/data", f"{MEETING}/data", None, 204),
+    ("POST", f"{API}/meetings", f"{API}/meetings", {}, 400),
+]
+
+
+@pytest.mark.parametrize(("method", "path", "template", "body", "status"), STUB_CASES)
+async def test_meetings_stub_responses_match_the_contract(
+    offline_app: FastAPI,
+    method: str,
+    path: str,
+    template: str,
+    body: dict[str, Any] | None,
+    status: int,
+) -> None:
+    transport = httpx2.ASGITransport(app=offline_app)
+    async with httpx2.AsyncClient(transport=transport, base_url="http://test") as http:
+        response = await http.request(method, path, json=body)
+    assert response.status_code == status
+    assert_matches_contract(response, method, template)
+
+
+async def test_health_and_both_ready_outcomes_match_the_contract() -> None:
+    async def up() -> bool:
+        return True
+
+    async def down() -> bool:
+        return False
+
+    for checks, status in (({"database": up}, 200), ({"database": down}, 503)):
+        app = create_app(readiness_checks=checks)
+        async with httpx2.AsyncClient(
+            transport=httpx2.ASGITransport(app=app), base_url="http://test"
+        ) as http:
+            health = await http.get("/health")
+            ready = await http.get("/ready")
+        assert_matches_contract(health, "get", "/health")
+        assert ready.status_code == status
+        assert_matches_contract(ready, "get", "/ready")

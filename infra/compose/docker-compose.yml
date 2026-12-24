@@ -44,6 +44,9 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    # Everything in .env reaches the container, so the RATE_LIMIT_* and token lifetime settings
+    # work here too. The values under `environment` win over it.
+    env_file: .env
     environment:
       # Inside compose the database and LiveKit are reached by service name. The values in .env
       # point at your laptop and would point at the container itself from in here.
@@ -57,7 +60,9 @@ services:
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?copy .env.example to .env}
     ports:
       # Open on the LAN on purpose: phones call the API at http://<laptop LAN IP>:8000.
-      # Unlike PostgreSQL above, this is not bound to localhost. Use a trusted network.
+      # Unlike PostgreSQL above, this is not bound to localhost. Use a trusted network, and put
+      # your own JWT_SECRET in .env first: the one in .env.example is public, and anyone who can
+      # reach this port and knows a user id could sign a token for that user.
       - "${BACKEND_PORT:-8000}:8000"
 
 volumes:

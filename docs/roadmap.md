@@ -75,9 +75,9 @@ Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push
 - [x] One-use rotating refresh tokens
 - [x] Rate limits on login and register
 - [x] Shared error handler, request ids and structured logs
-- [x] A test for each rule above
+- [ ] A test for each rule above, written first (every rule has a test now, but most were written after the code, with mutation checks on rotation and locking, so this stays open)
 - [x] Dockerfile and the `backend` compose profile, so the Android developer can run it without Python
-- [x] Contract test that checks every response against `openapi.yaml`
+- [x] Contract test that checks every response against `openapi.yaml` (auth, the meetings stubs, `/health` and both `/ready` outcomes)
 
 ### Android
 - [ ] Theme, navigation, and the sign-in and sign-up screens

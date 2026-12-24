@@ -5,6 +5,7 @@ from datetime import datetime
 
 from fastapi import FastAPI
 
+from app.auth import passwords
 from app.auth.routes import router as auth_router
 from app.checks import database_check, livekit_check
 from app.config import get_settings
@@ -39,6 +40,7 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        await passwords.warm_up()
         yield
         await dispose_owned_engine(app)
 

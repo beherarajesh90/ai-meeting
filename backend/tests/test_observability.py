@@ -35,8 +35,8 @@ def logs() -> Iterator[Collect]:
 
 
 @pytest.fixture
-def plain_app() -> FastAPI:
-    app = create_app(readiness_checks={})
+def plain_app(offline_app: FastAPI) -> FastAPI:
+    app = offline_app
 
     async def boom() -> None:
         raise RuntimeError("secret detail that must not reach the client")
@@ -157,3 +157,26 @@ async def test_logs_never_contain_credentials_emails_or_tokens(
         "Bearer",
     ):
         assert secret not in output
+
+
+async def test_a_failed_database_statement_does_not_log_its_values(
+    app: FastAPI, client: httpx2.AsyncClient, logs: Collect
+) -> None:
+    from fastapi import Depends  # noqa: PLC0415
+    from sqlalchemy import text  # noqa: PLC0415
+    from sqlalchemy.ext.asyncio import AsyncSession  # noqa: PLC0415
+
+    from app.db.session import get_session  # noqa: PLC0415
+
+    async def broken(session: AsyncSession = Depends(get_session)) -> None:
+        # A NUL byte is refused by PostgreSQL. The other value must not reach the log.
+        await session.execute(
+            text("SELECT :a, :b"), {"a": "a\u0000b", "b": "leaky-email@example.com"}
+        )
+
+    app.add_api_route("/db-broken", broken)
+    response = await client.get("/db-broken")
+    assert response.status_code == 500
+    output = json.dumps(logs.lines)
+    assert "unhandled_error" in output  # the failure itself is logged
+    assert "leaky-email@example.com" not in output

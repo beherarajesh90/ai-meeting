@@ -99,6 +99,8 @@ async def test_two_sign_ups_racing_for_one_email_produce_one_account(
         {"email": "not-an-email", "password": PASSWORD, "display_name": "P"},
         {"email": EMAIL, "password": "short", "display_name": "P"},
         {"email": EMAIL, "password": PASSWORD, "display_name": "   "},
+        {"email": EMAIL, "password": PASSWORD, "display_name": "a\u0000b"},
+        {"email": EMAIL, "password": PASSWORD, "display_name": "line\nbreak"},
         {"email": EMAIL, "password": PASSWORD},
     ],
 )
@@ -280,13 +282,17 @@ async def test_an_expired_refresh_token_says_token_expired(
     assert response.json()["error"]["code"] == "token_expired"
 
 
-async def test_expired_refresh_rows_are_removed_when_new_tokens_are_issued(
+async def test_expired_refresh_rows_are_removed_a_week_after_they_expire(
     client: httpx2.AsyncClient, engine: AsyncEngine, clock: Any
 ) -> None:
-    await signed_up(client)
-    clock.advance(days=31)
+    old = (await signed_up(client))["tokens"]["refresh_token"]
+    clock.advance(days=31)  # expired a day ago
     await login(client)
-    assert (await query(engine, "SELECT count(*) FROM refresh_tokens"))[0][0] == 1
+    assert (await query(engine, "SELECT count(*) FROM refresh_tokens"))[0][0] == 2
+    assert (await refresh(client, old)).json()["error"]["code"] == "token_expired"
+    clock.advance(days=7)  # now expired more than a week
+    await login(client)
+    assert (await query(engine, "SELECT count(*) FROM refresh_tokens"))[0][0] == 2  # the 2 newest
 
 
 # ---- logout -----------------------------------------------------------------------------
@@ -423,3 +429,129 @@ async def test_limits_are_checked_before_any_password_hashing(
     monkeypatch.setattr(passwords, "hash_password", spy)
     assert_rate_limited(await register(client, email="b@example.com"))
     assert hashed == []
+
+
+# ---- review findings: odd input, parallel guesses, races ---------------------------------
+
+
+@pytest.mark.parametrize("token", ["has space", "x" * 201, "", "semi;colon"])
+@pytest.mark.parametrize("route", ["refresh", "logout"])
+async def test_a_malformed_refresh_token_is_a_400_never_a_500(
+    client: httpx2.AsyncClient, route: str, token: str
+) -> None:
+    tokens = (await signed_up(client))["tokens"]
+    response = await client.post(
+        f"{API}/auth/{route}",
+        json={"refresh_token": token},
+        headers=bearer(tokens["access_token"]),
+    )
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "validation_error"
+
+
+async def test_parallel_wrong_passwords_cannot_get_past_the_email_lock(
+    client: httpx2.AsyncClient, settings: Settings
+) -> None:
+    await signed_up(client)
+    responses = await asyncio.gather(*(login(client, password="nope nope nope") for _ in range(25)))
+    codes = sorted(r.status_code for r in responses)
+    assert codes.count(401) == settings.rate_limit_login_failures_per_email
+    assert codes.count(429) == 25 - settings.rate_limit_login_failures_per_email
+
+
+async def paused_refresh(
+    client: httpx2.AsyncClient, monkeypatch: pytest.MonkeyPatch, token: str
+) -> tuple[asyncio.Task[httpx2.Response], asyncio.Event]:
+    """Start a refresh and hold it after it has written the next token but before it commits."""
+    from app.auth import service  # noqa: PLC0415
+
+    inside, release = asyncio.Event(), asyncio.Event()
+    original = service._issue_tokens  # noqa: SLF001
+
+    async def slow(session: Any, *args: Any) -> Any:
+        issued = await original(session, *args)
+        await session.flush()  # the new row now exists in this transaction only
+        monkeypatch.setattr(service, "_issue_tokens", original)  # later calls run normally
+        inside.set()
+        await release.wait()
+        return issued
+
+    monkeypatch.setattr(service, "_issue_tokens", slow)
+    task = asyncio.create_task(refresh(client, token))
+    await inside.wait()
+    return task, release
+
+
+async def test_a_logout_during_a_refresh_leaves_no_live_token(
+    client: httpx2.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tokens = (await signed_up(client))["tokens"]
+    task, release = await paused_refresh(client, monkeypatch, tokens["refresh_token"])
+    logout_task = asyncio.create_task(
+        client.post(
+            f"{API}/auth/logout",
+            json={"refresh_token": tokens["refresh_token"]},
+            headers=bearer(tokens["access_token"]),
+        )
+    )
+    await asyncio.sleep(0.3)  # the logout is now waiting its turn
+    release.set()
+    rotated = await task
+    assert (await logout_task).status_code == 204
+    newest = rotated.json()["tokens"]["refresh_token"]
+    assert (await refresh(client, newest)).status_code == 401
+
+
+async def test_a_replay_during_a_refresh_still_ends_the_newest_token(
+    client: httpx2.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tokens = (await signed_up(client))["tokens"]
+    task, release = await paused_refresh(client, monkeypatch, tokens["refresh_token"])
+    replay_task = asyncio.create_task(refresh(client, tokens["refresh_token"]))
+    await asyncio.sleep(0.3)
+    release.set()
+    rotated = await task
+    assert (await replay_task).status_code == 401
+    newest = rotated.json()["tokens"]["refresh_token"]
+    assert (await refresh(client, newest)).status_code == 401
+
+
+@pytest.mark.parametrize("route", ["refresh", "logout"])
+async def test_a_lone_surrogate_in_a_refresh_token_is_a_400_never_a_500(
+    client: httpx2.AsyncClient, route: str
+) -> None:
+    tokens = (await signed_up(client))["tokens"]
+    response = await client.post(
+        f"{API}/auth/{route}",
+        content=b'{"refresh_token": "\\ud800"}',  # valid JSON text that Python decodes to a bad str
+        headers={"Content-Type": "application/json", **bearer(tokens["access_token"])},
+    )
+    assert response.status_code == 400
+
+
+SURROGATE = '"\\ud800"'  # valid JSON text that Python decodes to a string that cannot be encoded
+
+
+@pytest.mark.parametrize(
+    ("route", "field"),
+    [
+        ("register", "email"),
+        ("register", "password"),
+        ("register", "display_name"),
+        ("login", "email"),
+        ("login", "password"),
+    ],
+)
+async def test_a_lone_surrogate_in_any_text_field_is_a_400_never_a_500(
+    client: httpx2.AsyncClient, route: str, field: str
+) -> None:
+    fields = {"email": '"a@example.com"', "password": f'"{PASSWORD}"', "display_name": '"A"'}
+    fields[field] = SURROGATE
+    if route == "login":
+        fields.pop("display_name")
+    body = "{" + ",".join(f'"{k}": {v}' for k, v in fields.items()) + "}"
+    response = await client.post(
+        f"{API}/auth/{route}", content=body.encode(), headers={"Content-Type": "application/json"}
+    )
+    assert response.status_code == 400, response.text
+    assert response.json()["error"]["code"] == "validation_error"

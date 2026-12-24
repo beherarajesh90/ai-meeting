@@ -72,7 +72,7 @@ def configure_logging(level: int = logging.INFO) -> None:
 
 
 def clean_request_id(value: str | None) -> str:
-    if value and _SAFE_REQUEST_ID.match(value):
+    if value and _SAFE_REQUEST_ID.fullmatch(value):
         return value
     return uuid.uuid4().hex
 

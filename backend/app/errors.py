@@ -73,6 +73,7 @@ async def _validation_error(_: Request, exc: Exception) -> JSONResponse:
 
 
 _HTTP_CODES = {
+    400: ("validation_error", "Request is not valid."),
     404: ("not_found", "Not found."),
     405: ("method_not_allowed", "Method not allowed."),
 }

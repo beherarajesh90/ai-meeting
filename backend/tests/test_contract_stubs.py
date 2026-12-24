@@ -2,6 +2,7 @@ import re
 from typing import Any
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
@@ -25,8 +26,8 @@ CASES: list[tuple[str, str, dict[str, Any] | None, int, str | None]] = [
 
 
 @pytest.fixture
-def client() -> TestClient:
-    return TestClient(create_app(readiness_checks={}))
+def client(offline_app: FastAPI) -> TestClient:
+    return TestClient(offline_app)
 
 
 @pytest.mark.parametrize(("method", "path", "body", "status", "example"), CASES)

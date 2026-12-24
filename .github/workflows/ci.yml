@@ -36,6 +36,7 @@ jobs:
               - 'common/**'
               - 'contracts/**'
               - 'infra/**'
+              - '.dockerignore'
               - 'pyproject.toml'
               - 'uv.lock'
               - '.github/workflows/**'

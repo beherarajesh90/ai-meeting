@@ -665,6 +665,9 @@ components:
       properties:
         refresh_token:
           type: string
+          maxLength: 200
+          minLength: 1
+          pattern: ^[A-Za-z0-9_-]+$
           title: Refresh Token
       type: object
       required:
@@ -771,6 +774,9 @@ components:
       properties:
         refresh_token:
           type: string
+          maxLength: 200
+          minLength: 1
+          pattern: ^[A-Za-z0-9_-]+$
           title: Refresh Token
       type: object
       required:
