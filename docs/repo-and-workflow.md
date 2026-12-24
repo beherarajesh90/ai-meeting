@@ -186,4 +186,4 @@ If this passes, milestone M2 is mostly unblocked on the Android side before the 
 
 ## 8. Deployment later (outside the first release)
 
-Move the same compose services to a VPS with a domain, TLS, a public IP and correct advertised address, firewall rules for the required TCP and UDP ports, TURN for restrictive networks, secret management, backups, monitoring and bandwidth limits. Do not assume a particular number of simultaneous video participants. Measure CPU, outbound bandwidth and packet loss first. This is milestone M10.
+Move the same compose services to a VPS with a domain, TLS, a public IP and correct advertised address, firewall rules for the required TCP and UDP ports, TURN for restrictive networks, secret management, backups, monitoring and bandwidth limits. Do not assume a particular number of simultaneous video participants. Measure CPU, outbound bandwidth and packet loss first. This is milestone M12.

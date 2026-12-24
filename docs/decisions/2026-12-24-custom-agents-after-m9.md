@@ -6,6 +6,6 @@ The product owner asked for agents that users create themselves: the work it doe
 
 The roadmap now has M10 (custom agents and memory) and M11 (MCP tools) after M9, and hardening and demo moved from M10 to M12. Two pieces of groundwork are pulled earlier so M10 does not rework the base: the first agent migration in M5 already has owner, instructions, voice id, tool grants and a config snapshot, and the M9 slow lane is one generic executor with a tool registry, not fixed Research and Task nodes.
 
-Needs the project owner's agreement: agent memory notes outlive the 30 day transcript limit; custom agents are private to their owner, with no sharing; there are no user-typed MCP URLs and no per-user MCP credentials in version one.
+Needs the project owner's agreement: agent memory notes outlive the 30 day transcript limit; custom agents are private to their owner, with no sharing; there are no user-typed MCP URLs and no per-user MCP credentials in version one; and other participants cannot see or delete notes that mention them (everyone is told an agent keeps notes, but only the owner reads them, and the host can remove them by deleting the meeting's data).
 
 If time runs short, cut in this order: MCP write tools, all of M11, voice previews, memory editing. Keep forgetting and the deletion cascade. If those cannot be finished, ship without memory.

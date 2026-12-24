@@ -50,7 +50,7 @@ Anti-goals, meaning outcomes that make the project a failure even if it technica
 - An agent performs an external action without a human approving it.
 - The call breaks when the backend or an agent crashes.
 - The Android app holds a LiveKit API secret or any privileged credential.
-- An agent remembers something about a person that they cannot see, correct or make it forget.
+- An agent keeps notes after a meeting without everyone in it being told, or the owner cannot see, correct and delete every note.
 - A custom agent or a tool server it uses acts outside Quorum without a human approving it.
 - The two halves can only be tested together, so one person is blocked waiting for the other.
 
@@ -119,11 +119,12 @@ Decisions, each with its main trade-off:
 Memory:
 
 - Scope is per agent. A note is up to 300 characters with a kind (`decision`, `preference`, `open_question` or `done`), the meeting it came from, and a link to the note it replaced. The newest 50 active notes are loaded into the prompt when the persona starts. That fits a prompt, so there is no vector search or full text search in the first version. Older notes drop out of recall until someone needs search.
-- A backend job is the only writer. It runs when the agent is removed or the meeting ends, over the transcript segments from that agent's active period. It reads human speech and executed approvals, never the agent's own speech or raw tool output. "Remember that the budget is 60,000" works because the job sees the sentence. An agent's suggestion is remembered only if a human confirms it aloud. New notes supersede old ones and never merge, so deleting stays exact.
+- A backend job is the only writer. It runs when the agent is removed or the meeting ends, over the transcript segments from that agent's active period. It reads human speech and executed approvals, never the agent's own speech or raw tool output. "Remember that the budget is 60,000" works because the job sees the sentence. An agent's suggestion is remembered only if a human confirms it aloud. New notes supersede old ones and never merge, so deleting stays exact. When the owner forgets a note that replaced an older one, the older note stays inactive and does not come back. Only a host deleting the meeting's data reactivates it.
 - The owner can view, edit, forget one note or forget all. Each note keeps its source meeting, even after an edit.
 - When the host deletes a meeting's data, the notes that came from that meeting are deleted too, and a note it had superseded becomes active again. The job rechecks `data_deleted_at` in the same transaction as its insert. The deletion must also clear LangGraph checkpoints, tool results and approval parameters for that meeting, which the earlier drafts did not cover.
 - The 30 day retention removes transcripts. Notes stay until the owner or the host deletes them, because the feature cannot work otherwise. This is a change to the retention rule and needs the project owner's agreement.
 - Other people in the call must know. The join notice and the in-call dialog say that an agent "keeps notes after this meeting". Adding an agent to a call with different people can reveal earlier notes, so the host gets a warning and a per-meeting `use_memory` switch that stops both reading and writing.
+- Other participants cannot see or delete notes that mention them. Only the owner and, through deleting a meeting's data, the host can. This is a known gap and needs the project owner's agreement.
 - A person can say a false "decision" out loud and the job may store it. Notes are loaded as data, show their source meeting, can be edited and forgotten, and cannot grant tools or approve anything.
 
 What this changes elsewhere: `agent_definitions` and `meeting_agents` gain columns, and `agent_tool_grants` and `agent_memories` are new (section 8). The contract gains agent CRUD, tool, MCP server, voice and memory routes, and `capabilities` shrinks to `listen` and `speak` (see [contracts](../../contracts.md)). The LangGraph checkpointer gets its own database role with no access to application tables, because the backend, not the worker, is the authority on approvals.

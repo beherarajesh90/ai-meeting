@@ -229,7 +229,7 @@ erDiagram
     meetings ||--o{ agent_memories : sourced_from
 ```
 
-The last four relationships arrive in M10. Deleting a meeting's data removes the `agent_memories` rows whose `source_meeting_id` points at it.
+The ownership and tool grant relationships arrive with the first agent migration in M5. The two `agent_memories` relationships arrive in M10. Deleting a meeting's data removes the `agent_memories` rows whose `source_meeting_id` points at it.
 
 Ownership of facts: PostgreSQL is the record for transcript, approvals, agent status, artifacts, tasks and agent memory. Real-time messages and participant attributes are notifications and live state only.
 

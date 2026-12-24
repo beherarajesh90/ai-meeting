@@ -147,9 +147,9 @@ Authentication is a shared service token in a header, from the environment, and 
 | `POST /internal/v1/meetings/{id}/transcript-segments` | Append a final segment. The body carries a `segment_key` that the hub generates, and a repeat with the same key returns the existing `seq`, so a retry never duplicates a line. |
 | `POST /internal/v1/meeting-agents/{id}/status` | Report `starting`, `active`, `failed`, `removed` with an error |
 | `POST /internal/v1/meeting-agents/{id}/token` | Mint a LiveKit token for that persona |
-| `POST /internal/v1/meetings/{id}/approvals` | Propose an action with `action_type` and `params`. The backend validates `params`, writes the `summary` from its template and sets `expires_at`. |
+| `POST /internal/v1/meetings/{id}/approvals` | Propose an action with `action_type` and `params`. For a tool call, `action_type` is the tool key and the backend stores it as `tool_key`. The backend validates `params`, writes the `summary` from its template and sets `expires_at`. |
 | `POST /internal/v1/meeting-agents/{id}/tools/{tool_key}/invoke` | Run a `read` tool for a persona. Rejected for `write` tools, which go through approvals. Added in M9 for built-ins and M11 for MCP. |
-| `POST /internal/v1/approvals/{id}/execute` | The backend checks the approval is `approved` and not expired, performs the action itself (for `create_task`, it inserts the `tasks` row) in one transaction, and sets `executed` or `execution_failed`. Workers never perform approval-gated actions on their own. |
+| `POST /internal/v1/approvals/{id}/execute` | The backend checks the approval is `approved` and not expired, performs the action itself (for `create_task`, it inserts the `tasks` row in one transaction; for a remote MCP write it records `execution_started_at`, calls once and stores the result, because a remote call cannot join a transaction), and sets `executed` or `execution_failed`. Workers never perform approval-gated actions on their own. |
 | `GET /internal/v1/meetings/{id}/pending-commands` | Fallback for recovering lost control messages |
 
 ### Backend to hub: control messages
