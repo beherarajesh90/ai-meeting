@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meeting summary</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid #4F46E5;outline-offset:2px}
+</style>
+</helmet>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+</svg>
+
+<div style="width:390px;height:844px;overflow:hidden;background:#F5F6F8;color:#14181F;font-family:Figtree,system-ui,sans-serif;display:flex;flex-direction:column;padding:20px 20px 0">
+
+  <div style="display:flex;align-items:center;height:48px">
+    <a href="Home.dc.html" aria-label="Back to meetings" style="width:44px;height:44px;margin-left:-10px;display:flex;align-items:center;justify-content:center">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-back"/></svg>
+    </a>
+  </div>
+
+  <h1 style="margin:8px 0 4px;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-0.015em">Sprint planning</h1>
+  <p style="margin:0;font-size:14px;line-height:20px;color:#556070">Today · 42 min · Priya, Dana, Marcus and 3 AI agents</p>
+
+  <div role="tablist" aria-label="Summary sections" style="margin-top:20px;display:flex;border-bottom:1px solid #D5DAE2">
+    <a role="tab" aria-selected="true" href="Summary.dc.html" style="min-height:48px;padding:0 16px 0 0;display:flex;align-items:center;font-size:15px;font-weight:700;color:#3730A3;box-shadow:inset 0 -3px 0 #4F46E5">Summary</a>
+    <a role="tab" aria-selected="false" href="Transcript.dc.html" style="min-height:48px;padding:0 16px;display:flex;align-items:center;font-size:15px;font-weight:600;color:#556070">Transcript</a>
+    <a role="tab" aria-selected="false" href="Summary.dc.html" style="min-height:48px;padding:0 16px;display:flex;align-items:center;font-size:15px;font-weight:600;color:#556070">Tasks</a>
+  </div>
+
+  <div style="flex:1;overflow:hidden;padding-top:20px;display:flex;flex-direction:column;gap:22px">
+
+    <section>
+      <h2 style="margin:0 0 6px;font-size:16px;line-height:22px;font-weight:700">What was decided</h2>
+      <p style="margin:0;font-size:16px;line-height:24px;color:#2A3240">The launch moves to 14 January. Marcus freezes the API by the end of next week, and Dana runs the client demo.</p>
+    </section>
+
+    <section>
+      <h2 style="margin:0 0 4px;font-size:16px;line-height:22px;font-weight:700">Action items</h2>
+      <ul style="list-style:none;margin:0;padding:0">
+        <li style="display:flex;gap:12px;align-items:flex-start;min-height:52px;padding:12px 0;border-top:1px solid #E3E6EB">
+          <span style="flex:none;width:24px;height:24px;border-radius:7px;background:#4F46E5;color:#fff;display:flex;align-items:center;justify-content:center;margin-top:1px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg></span>
+          <div><div style="font-size:16px;line-height:22px;font-weight:600;color:#556070;text-decoration:line-through">Send recap to the client</div><div style="font-size:13px;line-height:18px;color:#556070">Task agent · approved by Priya</div></div>
+        </li>
+        <li style="display:flex;gap:12px;align-items:flex-start;min-height:52px;padding:12px 0;border-top:1px solid #E3E6EB">
+          <span style="flex:none;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 2px #8A94A6;margin-top:1px"></span>
+          <div><div style="font-size:16px;line-height:22px;font-weight:600">Freeze the API</div><div style="font-size:13px;line-height:18px;color:#556070">Marcus · due next Friday</div></div>
+        </li>
+        <li style="display:flex;gap:12px;align-items:flex-start;min-height:52px;padding:12px 0;border-top:1px solid #E3E6EB;border-bottom:1px solid #E3E6EB">
+          <span style="flex:none;width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 2px #8A94A6;margin-top:1px"></span>
+          <div><div style="font-size:16px;line-height:22px;font-weight:600">Prepare the client demo</div><div style="font-size:13px;line-height:18px;color:#556070">Dana · due 12 January</div></div>
+        </li>
+      </ul>
+    </section>
+
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#FFF1D6;color:#5C3A00">
+      <span style="flex:none;padding:2px 7px;border-radius:7px;background:#F5A524;color:#1A1200;font-size:11px;line-height:14px;font-weight:700">AI</span>
+      <span style="font-size:14px;line-height:20px">Written by Meeting Assistant from the transcript. Check it before you share it.</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

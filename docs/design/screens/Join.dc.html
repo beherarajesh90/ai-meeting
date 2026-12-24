@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Join a meeting</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+input{font-family:inherit}
+a:focus-visible,input:focus-visible{outline:3px solid #4F46E5;outline-offset:2px}
+</style>
+</helmet>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+</svg>
+
+<div style="width:390px;height:844px;overflow:hidden;background:#F5F6F8;color:#14181F;font-family:Figtree,system-ui,sans-serif;display:flex;flex-direction:column;padding:20px 20px 32px">
+
+  <div style="display:flex;align-items:center;gap:4px;height:48px">
+    <a href="Home.dc.html" aria-label="Back" style="width:44px;height:44px;margin-left:-10px;display:flex;align-items:center;justify-content:center">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-back"/></svg>
+    </a>
+  </div>
+
+  <h1 style="margin:12px 0 20px;font-size:30px;line-height:36px;font-weight:700;letter-spacing:-0.015em">Join a meeting</h1>
+
+  <div role="tablist" aria-label="Join or create" style="display:flex;padding:4px;border-radius:16px;background:#E3E6EB;height:52px">
+    <a role="tab" aria-selected="true" href="Join.dc.html" style="flex:1;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;box-shadow:0 1px 3px rgba(20,24,31,.12)">Join</a>
+    <a role="tab" aria-selected="false" href="Join.dc.html" style="flex:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#3F4A5C">Create</a>
+  </div>
+
+  <div style="margin-top:32px;display:flex;flex-direction:column;gap:8px">
+    <label for="code" style="font-size:14px;line-height:20px;font-weight:600">Meeting code</label>
+    <input id="code" type="text" value="KQR-482" inputmode="text" autocapitalize="characters" autocomplete="off" aria-describedby="hint" style="height:68px;border-radius:16px;border:2px solid #4F46E5;background:#fff;padding:0 18px;font-size:30px;font-weight:700;letter-spacing:.14em;font-variant-numeric:tabular-nums;color:#14181F">
+    <p id="hint" style="margin:0;font-size:14px;line-height:20px;color:#556070">Ask the host for the code, or open their invite link and it fills in for you.</p>
+  </div>
+
+  <a href="PreJoin.dc.html" style="margin-top:28px;height:56px;border-radius:16px;background:#4F46E5;color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center">Continue</a>
+
+  <div style="margin-top:auto;padding:16px 0 0;border-top:1px solid #E3E6EB">
+    <p style="margin:0;font-size:14px;line-height:20px;color:#556070">Joining as <strong style="color:#14181F;font-weight:600">Priya</strong>. You choose your camera and microphone on the next screen.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

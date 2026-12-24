@@ -28,7 +28,9 @@ Related: [design doc](superpowers/specs/2026-12-22-ai-meeting-platform-design.md
 | M7 | Voice responses | A spoken question to the assistant gets a spoken answer and a human can interrupt it |
 | M8 | Artifacts | Ending a meeting produces a summary, decisions and action items that both phones can read |
 | M9 | Multi-agent work and approvals | The Research agent answers, the Task agent proposes an action, a human approves, it runs |
-| M10 | Hardening and demo | A polished demo script runs start to finish, and the stack runs on a VPS or demo host |
+| M10 | Custom agents and memory | A user creates "Travel Planner", settles Goa dates and budget in one meeting, and a later meeting recalls them. Deleting the first meeting's data makes it forget them |
+| M11 | MCP tools | Travel Planner answers using an MCP read tool, a write tool runs only after approval, and the call continues with the MCP server stopped |
+| M12 | Hardening and demo | A polished demo script runs start to finish, and the stack runs on a VPS or demo host |
 
 Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push notifications for invitations.
 
@@ -145,7 +147,7 @@ Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push
 ## M5: First agent in the room
 
 ### Backend
-- [ ] Agent catalog
+- [ ] Agent catalog, with the first agent migration already in the custom-agent shape (owner, instructions, voice id, tool grants, a config snapshot on `meeting_agents`) and the built-ins as seed rows. No memories table yet
 - [ ] `meeting_agents` lifecycle and state machine
 - [ ] Explicit dispatch, hub start and persona connection, with status reporting
 - [ ] Control channel from the backend to the hub, chosen and recorded (server send-data or polling)
@@ -234,11 +236,14 @@ Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push
 ## M9: Multi-agent work and approvals
 
 ### Backend
-- [ ] LangGraph slow lane with router, Research node, Task node, approval node and reporter
+- [ ] LangGraph slow lane as one generic executor (load snapshot, LLM tool loop over the agent's grants, approval pause on a write, reporter), with the Research agent and Task agent as seed rows using `web_search` and `create_task`
+- [ ] Tool registry with a risk per tool, and the internal invoke route for `read` tools
+- [ ] The hub's checkpointer uses its own database role with no access to application tables
 - [ ] Postgres checkpointer, with pause and resume across a worker restart
 - [ ] Approval table and decision route
 - [ ] Execution check, duplicate detection, timeouts and step limits
 - [ ] Web search tool with a free tier
+- [ ] Scripted tests for the Research agent and Task agent, because the generic executor is less predictable than fixed nodes
 
 ### Android
 - [ ] Approval cards in the call, approve and reject, expired state and outcome message
@@ -252,7 +257,53 @@ Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push
 - [ ] Saying "Task agent, create an action item for Y" shows an approval card. Approval creates the task and rejection does not
 - [ ] Restarting the worker while the card is open does not lose it: the backend brings the hub back, the graph resumes from its checkpoint, and the stored decision is applied
 
-## M10: Hardening and demo
+## M10: Custom agents and memory
+
+Design: [design doc, section 4.4](superpowers/specs/2026-12-22-ai-meeting-platform-design.md). Do the groundwork in M5 and M9 first (see the notes there), so this milestone adds features and does not rework the base.
+
+### Backend
+- [ ] Agent create, read, update and delete routes with limits, reserved names and alias checks (`409 agent_name_conflict`, `409 agent_in_use`)
+- [ ] Tool and voice catalogs, and voice preview clips made by a script
+- [ ] Per-user tool settings for built-in agents (`user_agent_settings`), applied to the snapshot when that user adds the agent, with core tools locked
+- [ ] Only the owner can add a custom agent, and only to a meeting they host
+- [ ] Memory job on agent removal and meeting end, reading the agent's active window of human speech and executed approvals
+- [ ] Memory routes: list, edit, forget one, forget all
+- [ ] Deletion cascade: deleting a meeting's data removes its notes (a superseded note becomes active again) and clears checkpoints, tool results and approval parameters
+- [ ] `use_memory` on add-agent, and `uses_memory` in `ai_notice` and `meeting_agent`
+- [ ] Tests, including fixed-transcript tests for what the memory job writes and skips
+
+### Android
+- [ ] Agents tab with your agents and the built-in ones, create and edit screens with validation and drafts
+- [ ] Voice picker with audio focus, and tool picker with risk labels
+- [ ] Tool settings screen for the built-in agents, with core tools shown as locked
+- [ ] Memory screen with edit, forget one and forget all
+- [ ] `use_memory` switch in the add-agent sheet, and the notices that say an agent keeps notes
+- [ ] Custom agent tile and an activity chip that shows when it recalls a note
+
+### Acceptance
+- [ ] A user creates "Travel Planner" and settles dates and a budget in meeting 1
+- [ ] In meeting 2 it recalls them when asked, without anyone restating them
+- [ ] The host deletes meeting 1's data, and in meeting 3 it no longer knows them
+
+## M11: MCP tools
+
+### Backend
+- [ ] MCP client in the backend, with the deployment allowlist, schema pinning and failure handling
+- [ ] Remote write execution with `outcome_unknown` handling
+- [ ] A small trip-planning MCP server in compose with one read tool and one write tool, so the demo does not depend on a third party
+- [ ] Tests with the MCP container stopped
+
+### Android
+- [ ] Server and tool availability in the tool picker
+- [ ] Approval cards for long parameters and for `outcome_unknown`
+- [ ] Unavailable states, and the agent activity feed for tool calls
+
+### Acceptance
+- [ ] Travel Planner answers using the read tool
+- [ ] The write tool runs only after the host approves
+- [ ] With the MCP container stopped, the agent says it could not reach the tool and the call continues
+
+## M12: Hardening and demo
 
 ### Backend
 - [ ] Rate limits, and retention verified
@@ -269,7 +320,7 @@ Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push
 - [ ] Short demo-mode toggle that makes the flow reliable on stage
 
 ### Both
-- [ ] Write the demo script, once the "what should a viewer see" question is answered
+- [ ] Write the demo script, once the "what should a viewer see" question is answered. Include the Travel Planner story: create it, use it with a tool, and have a later meeting recall it
 - [ ] Write the README setup steps so that a stranger can follow them
 - [ ] Record a demo
 
@@ -284,7 +335,8 @@ Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push
 | M4 | Medium: group grid, active speaker, agent-aware participant list | Heavy: the hub spike |
 | M5 to M7 | Heavy: picture-in-picture, offline-first transcript with search, system audio integration | Heavy: dispatch, STT, LLM, TTS, speaking floor |
 | M8 to M9 | Medium to heavy: history sync, notification approvals, offline reading | Heavy: orchestration, persistence, approval enforcement |
-| M10 | Medium to heavy: benchmarks, release build, device matrix | Heavy: deployment and security |
+| M10 to M11 | Medium to heavy: agent editor, pickers, memory screen, approval cards for tool results | Heavy: agent CRUD, memory job and deletion cascade, tool registry, MCP client |
+| M12 | Medium to heavy: benchmarks, release build, device matrix | Heavy: deployment and security |
 
 M4 is the one stretch where Android is lighter. Use it for design review of the transcript and approval screens, for performance groundwork on the call screen, and for the fake-agent script that both sides use. Both developers write the end-to-end acceptance scripts together.
 

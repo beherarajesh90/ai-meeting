@@ -8,6 +8,7 @@ Start here. Each fact lives in one file, and the others link to it.
 | [Contracts](contracts.md) | Before writing any call between the app and the backend. |
 | [Roadmap](roadmap.md) | To pick your next task. Each milestone has tick-box lists for Android, backend and both of you, plus an acceptance test. |
 | [System architecture](architecture/system.md) | The whole system: parts, ports, deployment, secrets. |
+| [UI design](design/README.md) | Android developer. Mockups for every screen, colors, type and the Compose mapping. |
 | [Android architecture](architecture/android.md) | Android developer. Modules, layers, state flow, the call. |
 | [Backend architecture](architecture/backend.md) | Backend developer. Processes, LiveKit integration, hub, orchestrator, data relationships. |
 | [Repo and workflow](repo-and-workflow.md) | Before creating the repository, and for local setup. |
