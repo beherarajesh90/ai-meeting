@@ -19,6 +19,8 @@ dev = [
   "mypy>=1.13",
   "httpx2>=2.18.1",
   "types-pyyaml>=6.0.12.20261223",
+  "jsonschema>=4.26.0",
+  "types-jsonschema>=4.26.0.20261224",
 ]
 
 [tool.ruff]
@@ -29,6 +31,9 @@ extend-exclude = [".venv"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "ASYNC", "S", "C4", "SIM"]
 ignore = ["S101"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app", "quorum_common", "quorum_agents"]

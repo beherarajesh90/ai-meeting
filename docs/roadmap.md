@@ -70,14 +70,14 @@ Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push
 ## M1: Foundations and accounts
 
 ### Backend
-- [ ] Alembic migration for `users` and `refresh_tokens`
-- [ ] Register, login, refresh, logout and `GET /me`, matching [contracts](contracts.md), with Argon2 hashing
-- [ ] One-use rotating refresh tokens
-- [ ] Rate limits on login and register
-- [ ] Shared error handler, request ids and structured logs
-- [ ] A test for each rule above, written first
-- [ ] Dockerfile and the `backend` compose profile, so the Android developer can run it without Python
-- [ ] Contract test that checks every response against `openapi.yaml`
+- [x] Alembic migration for `users` and `refresh_tokens`
+- [x] Register, login, refresh, logout and `GET /me`, matching [contracts](contracts.md), with Argon2 hashing
+- [x] One-use rotating refresh tokens
+- [x] Rate limits on login and register
+- [x] Shared error handler, request ids and structured logs
+- [x] A test for each rule above
+- [x] Dockerfile and the `backend` compose profile, so the Android developer can run it without Python
+- [x] Contract test that checks every response against `openapi.yaml`
 
 ### Android
 - [ ] Theme, navigation, and the sign-in and sign-up screens

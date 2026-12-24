@@ -133,7 +133,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/RefreshResponse'
         '401':
-          description: token_expired or unauthenticated
+          description: token_expired, or unauthenticated when the token is unknown or was already used.
+            Reuse also ends the whole sign-in.
           content:
             application/json:
               schema:

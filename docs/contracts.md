@@ -34,17 +34,21 @@ Every non-2xx response has this body:
 }
 ```
 
-`code` is a stable machine string. `message` is for developers and logs, so the app maps `code` to its own user text.
+`code` is a stable machine string. `message` is for developers and logs, so the app maps `code` to its own user text. `request_id` is also sent as the `X-Request-ID` response header. A client may send its own `X-Request-ID` (letters, digits, `.`, `_`, `-`, up to 64 characters) and gets it back. Anything else is replaced. Quote it when reporting a problem.
+
+A `429` also carries a `Retry-After` header and `details.retry_after_seconds`.
 
 | HTTP | Codes (Proposed) |
 |---|---|
 | 400 | `validation_error` (FastAPI's default 422 is remapped to 400), `invalid_join_code` |
 | 401 | `unauthenticated`, `token_expired`, `invalid_credentials` |
 | 403 | `forbidden`, `not_meeting_host`, `not_meeting_member` |
-| 404 | `meeting_not_found`, `agent_not_found`, `approval_not_found` |
+| 404 | `not_found` (no such route), `meeting_not_found`, `agent_not_found`, `approval_not_found` |
+| 405 | `method_not_allowed` |
 | 409 | `email_taken`, `meeting_ended`, `meeting_full`, `approval_already_decided` |
 | 429 | `rate_limited` |
-| 503 | `livekit_unavailable`, `agent_unavailable` |
+| 500 | `internal_error`. The body never says what failed. The server log has it under the same `request_id`. |
+| 503 | `dependency_unavailable` (from `/ready`), `livekit_unavailable`, `agent_unavailable` |
 
 ## 2. REST endpoints
 
@@ -58,7 +62,11 @@ Every non-2xx response has this body:
 | `POST /auth/logout` | `refresh_token` | `204` |
 | `GET /me` | none | `user` |
 
-`tokens` is `{access_token, refresh_token, access_expires_at}`. Access tokens live 15 minutes and refresh tokens 30 days (Proposed). Passwords need at least 8 characters.
+`tokens` is `{access_token, refresh_token, access_expires_at}`. Access tokens live 15 minutes and refresh tokens 30 days (Proposed). Passwords need at least 8 characters. Emails are trimmed and lowercased, so `Priya@Example.com` and `priya@example.com` are one account.
+
+A refresh token works once. `POST /auth/refresh` returns `{"tokens": {...}}` with a new pair, and the old refresh token stops working. If a token that was already used comes back, the backend ends that whole sign-in (every token from that login on that device) and answers `401 unauthenticated`, so the app must send the user to the sign-in screen. Send one refresh at a time, and keep the new token before using it. An expired refresh token gets `401 token_expired`. `POST /auth/logout` needs a valid access token, ends the sign-in the given refresh token belongs to, and answers `204` even when the token is unknown. The access token keeps working until it expires, because it is not stored.
+
+Login and register are rate limited: `429 rate_limited` with `Retry-After`. Five wrong passwords for one email lock that email for 15 minutes, and the right password waits too.
 
 ### Meetings
 

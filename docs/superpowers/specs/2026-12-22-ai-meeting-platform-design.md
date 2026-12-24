@@ -266,7 +266,7 @@ PostgreSQL, accessed through SQLAlchemy 2 (async) with Alembic migrations. Colum
 | Table | Key columns | Notes |
 |---|---|---|
 | `users` | id, email (unique), password_hash, display_name, created_at | Argon2 hashing. |
-| `refresh_tokens` | id, user_id, token_hash, expires_at, revoked_at | Rotating, one use. |
+| `refresh_tokens` | id, user_id, family_id, token_hash (unique), created_at, expires_at, revoked_at | Rotating, one use. A family is one sign-in on one device. Using a token twice ends the family. |
 | `meetings` | id, host_id, title, join_code (unique), status, livekit_room, transcript_seq, artifact_status, data_deleted_at, created_at, updated_at, started_at, ended_at | `status` is `created`, `live` or `ended`. `transcript_seq` is the counter used to give each segment its sequence number inside one transaction. `artifact_status` is `none`, `generating`, `ready` or `failed`. `data_deleted_at` is set when the host deletes the meeting's data or retention removes it. |
 | `meeting_members` | meeting_id, user_id, role | Role is `host` or `member`. Joining with a code creates a member row. |
 | `participant_sessions` | id, meeting_id, user_id, joined_at, left_at | Filled from LiveKit webhooks. |

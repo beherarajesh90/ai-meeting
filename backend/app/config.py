@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # The dev stack keeps its values in infra/compose/.env. Real environment variables win over it.
@@ -24,6 +24,19 @@ class Settings(BaseSettings):
     internal_service_token: str
     # Anything other than "dev" refuses the placeholder secrets from .env.example.
     app_env: str = "production"
+
+    # Token lifetimes from docs/contracts.md section 2.
+    access_token_ttl_seconds: int = Field(default=15 * 60, gt=0)
+    refresh_token_ttl_days: int = Field(default=30, gt=0)
+
+    # Rate limits (docs/backend-guide.md section 3). The limiter lives in the backend process,
+    # so these numbers are per process. The IP limits are generous on purpose: behind Docker
+    # Desktop every phone on the LAN can arrive from one address. The email limits are tighter.
+    rate_limit_login_per_ip_per_minute: int = Field(default=30, gt=0)
+    rate_limit_login_failures_per_email: int = Field(default=5, gt=0)
+    rate_limit_login_failure_window_seconds: int = Field(default=15 * 60, gt=0)
+    rate_limit_register_per_ip_per_hour: int = Field(default=20, gt=0)
+    rate_limit_register_per_email_per_hour: int = Field(default=5, gt=0)
 
     @model_validator(mode="after")
     def reject_placeholder_secrets(self) -> "Settings":
