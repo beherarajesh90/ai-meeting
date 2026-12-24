@@ -1,0 +1,16 @@
+{
+  "livekit_url": "ws://192.168.1.20:7880",
+  "token": "eyJhbGciOiJIUzI1NiJ9.example-livekit-token.signature",
+  "expires_at": "2026-12-23T09:40:00Z",
+  "identity": "u_3f6c1f0e-5d1b-4c52-9a0e-2b8f3c4d5e61",
+  "ai_notice": {
+    "transcription_active": true,
+    "agents": [
+      {
+        "meeting_agent_id": "a1b2c3d4-0000-4000-8000-000000000001",
+        "name": "Meeting Assistant",
+        "uses_memory": false
+      }
+    ]
+  }
+}

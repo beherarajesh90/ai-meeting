@@ -1,0 +1,7 @@
+{
+  "tokens": {
+    "access_token": "eyJhbGciOiJIUzI1NiJ9.example-access-token.signature",
+    "refresh_token": "rt_example_not_a_real_token",
+    "access_expires_at": "2026-12-23T10:15:00Z"
+  }
+}

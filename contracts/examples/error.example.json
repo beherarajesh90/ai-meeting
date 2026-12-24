@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "meeting_not_found",
+    "message": "Meeting not found.",
+    "details": {},
+    "request_id": "b1f0c9e27a4d4c3e"
+  }
+}

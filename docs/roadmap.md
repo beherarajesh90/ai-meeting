@@ -43,17 +43,18 @@ Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push
 - [x] Turn on branch protection for `main`: one approval, code owner review, no force pushes, squash merge only
 - [ ] The Android developer accepts the repo invitation and clones the repo
 - [ ] Both set up Git so line endings match `.gitattributes`
-- [ ] Write the CI workflow with the change-detection jobs and the `ci-gate` job (see [repo and workflow](repo-and-workflow.md), section 4), then add `ci-gate` as a required check
+- [x] Write the CI workflow with the change-detection jobs and the `ci-gate` job (see [repo and workflow](repo-and-workflow.md), section 4)
+- [ ] Add `ci-gate` as a required check on `main`, once it has run green on `main`
 - [ ] Agree the first version of `contracts/` for the auth and meetings routes (stub first, see [repo and workflow](repo-and-workflow.md), section 5)
 
 ### Backend
-- [ ] Create the `uv` workspace with `backend/`, `agents/` and `common/`
-- [ ] FastAPI skeleton with `/health` and `/ready`, with the health tests written first
-- [ ] Set up Ruff, a type checker and pytest
-- [ ] Choose how OpenAPI is exported and committed, and note it in `docs/decisions/`
-- [ ] Write the compose file for LiveKit and PostgreSQL, the LiveKit config and `.env.example`
+- [x] Create the `uv` workspace with `backend/`, `agents/` and `common/`
+- [x] FastAPI skeleton with `/health` and `/ready`, with the health tests written first
+- [x] Set up Ruff, a type checker and pytest
+- [x] Choose how OpenAPI is exported and committed, and note it in `docs/decisions/`
+- [x] Write the compose file for LiveKit and PostgreSQL, the LiveKit config and `.env.example`
 - [ ] Run the first-day smoke test from the repo guide and record what happens on Windows in `docs/decisions/`
-- [ ] Write stub routes and examples for the auth and meetings routes, and export `contracts/openapi.yaml`
+- [x] Write stub routes and examples for the auth and meetings routes, and export `contracts/openapi.yaml`
 
 ### Android
 - [ ] Install Android Studio, JDK 17 and the Android SDK

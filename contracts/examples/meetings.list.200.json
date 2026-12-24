@@ -1,0 +1,37 @@
+{
+  "items": [
+    {
+      "id": "b7e2f9a1-1111-4222-8333-444455556666",
+      "title": "Sprint planning",
+      "join_code": "KQR-482",
+      "status": "live",
+      "host": {
+        "id": "3f6c1f0e-5d1b-4c52-9a0e-2b8f3c4d5e61",
+        "display_name": "Priya"
+      },
+      "artifact_status": "none",
+      "data_deleted_at": null,
+      "created_at": "2026-12-23T09:28:00Z",
+      "updated_at": "2026-12-23T09:30:00Z",
+      "started_at": "2026-12-23T09:30:00Z",
+      "ended_at": null
+    },
+    {
+      "id": "c8f3a0b2-2222-4333-8444-555566667777",
+      "title": "Roadmap sync",
+      "join_code": "MNT-905",
+      "status": "ended",
+      "host": {
+        "id": "3f6c1f0e-5d1b-4c52-9a0e-2b8f3c4d5e61",
+        "display_name": "Priya"
+      },
+      "artifact_status": "none",
+      "data_deleted_at": null,
+      "created_at": "2026-12-22T13:55:00Z",
+      "updated_at": "2026-12-22T14:42:00Z",
+      "started_at": "2026-12-22T14:00:00Z",
+      "ended_at": "2026-12-22T14:42:00Z"
+    }
+  ],
+  "next_cursor": null
+}

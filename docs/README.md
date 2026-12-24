@@ -17,4 +17,4 @@ Start here. Each fact lives in one file, and the others link to it.
 
 The original vision is in [claude_handoff_ai_meeting_platform.md](claude_handoff_ai_meeting_platform.md). The design doc lists every place it differs from the handoff.
 
-Status: the docs are a draft. The repository and its folder layout exist, and no application code is written yet. Items marked Proposed are open to change in review, and items marked Verify need checking against official docs before building.
+Status: the docs are a draft. The repository, its folder layout, the CI workflow and the local compose stack exist. Application code so far is the health routes and contract stubs from milestone M0. Items marked Proposed are open to change in review, and items marked Verify need checking against official docs before building.

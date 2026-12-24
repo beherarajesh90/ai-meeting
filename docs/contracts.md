@@ -144,7 +144,7 @@ A `task` exists only after an approved `create_task` approval has been executed.
 
 ### Health
 
-`GET /health` returns `{status: "ok"}`. `GET /ready` returns `200` only when the database and LiveKit server are reachable.
+`GET /health` returns `{status: "ok"}`. `GET /ready` returns `200` with `{status: "ok", checks}` only when the database and LiveKit server are reachable. Otherwise it returns `503` in the standard error shape, with code `dependency_unavailable` and `details.checks` naming each dependency as `ok` or `down`.
 
 ### Webhooks (backend only)
 

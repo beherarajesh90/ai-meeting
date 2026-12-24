@@ -1,6 +1,6 @@
 # Repo and workflow
 
-How the repository is laid out, how the two of you work in it, and how to run everything locally. Product and architecture are in the [design doc](superpowers/specs/2026-12-22-ai-meeting-platform-design.md). The repo exists. CI and the compose file do not exist yet.
+How the repository is laid out, how the two of you work in it, and how to run everything locally. Product and architecture are in the [design doc](superpowers/specs/2026-12-22-ai-meeting-platform-design.md). The repo, the CI workflow and the compose file exist.
 
 Labels: Proposed means drafted here and open to change. Verify means check current docs before relying on it.
 
@@ -138,8 +138,8 @@ Details of the shapes are in [contracts](contracts.md).
 
 | Service | Purpose | Notes |
 |---|---|---|
-| `livekit` | SFU | Dev keys in `.env.example`. Config file mounted from `infra/compose/`. |
-| `postgres` | Database | Named volume. |
+| `livekit` | SFU | Keys come from `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` in `.env` through `LIVEKIT_KEYS`, so the server and the backend always match. Config file mounted from `infra/compose/`. |
+| `postgres` | Database | Named volume. Published on host port 5433 (`POSTGRES_HOST_PORT`) so it does not clash with a PostgreSQL already on 5432. |
 | `backend` (compose profile) | FastAPI | Built from `backend/Dockerfile`, added in M1. Reads the same `.env`. Start with `docker compose --profile backend up`. |
 
 Redis is not included. Nothing in the first release needs it (design doc, section 14).
@@ -148,7 +148,7 @@ The Android developer runs the backend from the compose profile, so no Python in
 
 ### Environment files
 
-`infra/compose/.env.example` lists every variable with a harmless value. Each developer copies it to `.env`, which is git-ignored. Variables include the LiveKit URL and keys, the database URL, the JWT secret, the internal service token, and provider API keys. A pull request that adds a variable also updates the example file.
+`infra/compose/.env.example` lists every variable with a harmless value, and sets `APP_ENV=dev`. The backend refuses the placeholder secrets unless `APP_ENV=dev`, so a copy of the example cannot run anywhere else by accident. PostgreSQL is published on `127.0.0.1` only. Each developer copies it to `.env`, which is git-ignored. Variables include the LiveKit URL and keys, the database URL, the JWT secret, the internal service token, and provider API keys. A pull request that adds a variable also updates the example file.
 
 ### Networking checklist
 
