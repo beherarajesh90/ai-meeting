@@ -13,20 +13,24 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 
-
 class NetworkFactory {
-
-    fun createLoggingInterceptor(isDebug: Boolean): HttpLoggingInterceptor = HttpLoggingInterceptor().apply {
-        level = if (isDebug) {
-            HttpLoggingInterceptor.Level.BODY
-        } else {
-            HttpLoggingInterceptor.Level.NONE
+    fun createLoggingInterceptor(isDebug: Boolean): HttpLoggingInterceptor =
+        HttpLoggingInterceptor().apply {
+            level =
+                if (isDebug) {
+                    HttpLoggingInterceptor.Level.BODY
+                } else {
+                    HttpLoggingInterceptor.Level.NONE
+                }
+            redactHeader("Authorization")
         }
-        redactHeader("Authorization")
-    }
 
-    fun createPlainClient(config: NetworkConfig, loggingInterceptor: HttpLoggingInterceptor): OkHttpClient =
-        OkHttpClient.Builder()
+    fun createPlainClient(
+        config: NetworkConfig,
+        loggingInterceptor: HttpLoggingInterceptor,
+    ): OkHttpClient =
+        OkHttpClient
+            .Builder()
             .connectTimeout(config.connectionTimeoutSeconds, TimeUnit.SECONDS)
             .readTimeout(config.readTimeoutSeconds, TimeUnit.SECONDS)
             .writeTimeout(config.writeTimeoutSeconds, TimeUnit.SECONDS)
@@ -36,14 +40,21 @@ class NetworkFactory {
     fun createAuthenticateClient(
         plainClient: OkHttpClient,
         tokenStore: TokenStore,
-        tokenRefresher: TokenRefresher
-    ): OkHttpClient = plainClient.newBuilder()
-        .addInterceptor(AuthInterceptor(tokenStore = tokenStore))
-        .authenticator(TokenRefreshAuthenticator(tokenStore, tokenRefresher))
-        .build()
+        tokenRefresher: TokenRefresher,
+    ): OkHttpClient =
+        plainClient
+            .newBuilder()
+            .addInterceptor(AuthInterceptor(tokenStore = tokenStore))
+            .authenticator(TokenRefreshAuthenticator(tokenStore, tokenRefresher))
+            .build()
 
-    fun createRetrofit(baseUrl: String, client: OkHttpClient, json: Json): Retrofit =
-        Retrofit.Builder()
+    fun createRetrofit(
+        baseUrl: String,
+        client: OkHttpClient,
+        json: Json,
+    ): Retrofit =
+        Retrofit
+            .Builder()
             .baseUrl(baseUrl)
             .client(client)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))

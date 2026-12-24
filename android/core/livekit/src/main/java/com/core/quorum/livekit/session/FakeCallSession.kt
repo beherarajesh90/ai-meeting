@@ -31,10 +31,11 @@ class FakeCallSession : CallSession {
 
     override suspend fun connect(config: CallConnectConfig) {
         _connectionState.value = CallConnectionState.Connecting
-        _localMediaState.value = LocalMediaState(
-            isMicEnabled = config.startWithMicEnabled,
-            isCameraEnabled = config.startWithCameraEnabled,
-        )
+        _localMediaState.value =
+            LocalMediaState(
+                isMicEnabled = config.startWithMicEnabled,
+                isCameraEnabled = config.startWithCameraEnabled,
+            )
         _connectionState.value = CallConnectionState.Connected()
     }
 

@@ -11,13 +11,13 @@ data class RealtimeEnvelope(
     val id: String,
     val ts: String,
     @SerialName("meeting_id") val meetingId: String,
-    val payload: JsonObject
+    val payload: JsonObject,
 )
 
 @Serializable
 data class TranscriptLink(
     val title: String,
-    val url: String
+    val url: String,
 )
 
 sealed interface RealtimeMessage {
@@ -31,7 +31,7 @@ sealed interface RealtimeMessage {
         @SerialName("speaker_kind") val speakerKind: String,
         @SerialName("speaker_id") val speakerId: String,
         @SerialName("speaker_name") val speakerName: String,
-        val text: String
+        val text: String,
     )
 
     @Serializable
@@ -39,7 +39,7 @@ sealed interface RealtimeMessage {
         override val id: String,
         override val ts: String,
         override val meetingId: String,
-        val payload: TranscriptPartialPayload
+        val payload: TranscriptPartialPayload,
     ) : RealtimeMessage
 
     @Serializable
@@ -53,7 +53,7 @@ sealed interface RealtimeMessage {
         @SerialName("started_at") val startedAt: String,
         @SerialName("ended_at") val endedAt: String,
         val interrupted: Boolean = false,
-        val links: List<TranscriptLink> = emptyList()
+        val links: List<TranscriptLink> = emptyList(),
     )
 
     @Serializable
@@ -61,21 +61,21 @@ sealed interface RealtimeMessage {
         override val id: String,
         override val ts: String,
         override val meetingId: String,
-        val payload: TranscriptFinalPayload
+        val payload: TranscriptFinalPayload,
     ) : RealtimeMessage
 
     @Serializable
     data class ApprovalRequestedPayload(
         @SerialName("approval_id") val approvalId: String,
         val summary: String,
-        @SerialName("expires_at") val expiresAt: String
+        @SerialName("expires_at") val expiresAt: String,
     )
 
     data class ApprovalRequested(
         override val id: String,
         override val ts: String,
         override val meetingId: String,
-        val payload: ApprovalRequestedPayload
+        val payload: ApprovalRequestedPayload,
     ) : RealtimeMessage
 
     @Serializable
@@ -88,22 +88,21 @@ sealed interface RealtimeMessage {
         override val id: String,
         override val ts: String,
         override val meetingId: String,
-        val payload: ApprovalResolvedPayload
+        val payload: ApprovalResolvedPayload,
     ) : RealtimeMessage
-
 
     @Serializable
     data class AgentStatusPayload(
         @SerialName("meeting_agent_id") val meetingAgentId: String,
         val status: String,
-        val error: String? = null
+        val error: String? = null,
     )
 
     data class AgentStatus(
         override val id: String,
         override val ts: String,
         override val meetingId: String,
-        val payload: AgentStatusPayload
+        val payload: AgentStatusPayload,
     ) : RealtimeMessage
 
     @Serializable
@@ -116,7 +115,7 @@ sealed interface RealtimeMessage {
         override val id: String,
         override val ts: String,
         override val meetingId: String,
-        val payload: AgentActivityPayload
+        val payload: AgentActivityPayload,
     ) : RealtimeMessage
 
     @Serializable
@@ -129,7 +128,6 @@ sealed interface RealtimeMessage {
         override val id: String,
         override val meetingId: String,
         override val ts: String,
-        val payload: MeetingNoticePayload
-    ): RealtimeMessage
+        val payload: MeetingNoticePayload,
+    ) : RealtimeMessage
 }
-

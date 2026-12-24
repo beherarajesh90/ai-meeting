@@ -14,16 +14,14 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object LiveKitModule {
-
     @Provides
     @Singleton
     fun provideRealtimeMessageDecoder(
         json: Json,
-        logger: Logger
+        logger: Logger,
     ): RealtimeMessageDecoder = RealtimeMessageDecoder(json, logger)
 
     @Provides
     @Singleton
     fun provideCallSession(): CallSession = FakeCallSession()
-
 }

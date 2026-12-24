@@ -6,7 +6,7 @@ import kotlinx.serialization.json.JsonObject
 
 @Serializable
 data class ApiErrorResponse(
-    val errorBody: ApiErrorBody
+    val errorBody: ApiErrorBody,
 )
 
 @Serializable
@@ -14,5 +14,5 @@ data class ApiErrorBody(
     val code: Int,
     val message: String? = null,
     val details: JsonObject? = null,
-    @SerialName("request_id") val requestId: String? = null
+    @SerialName("request_id") val requestId: String? = null,
 )

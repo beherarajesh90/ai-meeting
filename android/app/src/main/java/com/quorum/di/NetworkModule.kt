@@ -13,12 +13,12 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import javax.inject.Singleton
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import javax.inject.Qualifier
+import javax.inject.Singleton
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
@@ -31,12 +31,12 @@ annotation class AuthClient
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
-
     @Provides
     @Singleton
-    fun providesNetworkConfig(): NetworkConfig = NetworkConfig(
-        baseUrl = if (BuildConfig.DEBUG) "http://10.0.2.2:8000/api/v1/" else "https://api.example.com/api/v1/",
-    )
+    fun providesNetworkConfig(): NetworkConfig =
+        NetworkConfig(
+            baseUrl = if (BuildConfig.DEBUG) "http://10.0.2.2:8000/api/v1/" else "https://api.example.com/api/v1/",
+        )
 
     @Provides
     @Singleton
@@ -50,14 +50,13 @@ object NetworkModule {
     @Singleton
     fun provideLoggingInterceptor(factory: NetworkFactory) = factory.createLoggingInterceptor(BuildConfig.DEBUG)
 
-
     @Provides
     @Singleton
     @PlainClient
     fun providePlainOkHttpClient(
         factory: NetworkFactory,
         config: NetworkConfig,
-        interceptor: HttpLoggingInterceptor
+        interceptor: HttpLoggingInterceptor,
     ): OkHttpClient = factory.createPlainClient(config, interceptor)
 
     @Provides
@@ -67,9 +66,8 @@ object NetworkModule {
         factory: NetworkFactory,
         @PlainClient plainClient: OkHttpClient,
         tokenStore: TokenStore,
-        tokenRefresher: TokenRefresher
-    ): OkHttpClient =
-        factory.createAuthenticateClient(plainClient, tokenStore, tokenRefresher)
+        tokenRefresher: TokenRefresher,
+    ): OkHttpClient = factory.createAuthenticateClient(plainClient, tokenStore, tokenRefresher)
 
     @Provides
     @Singleton
@@ -91,23 +89,28 @@ object NetworkModule {
         json: Json,
     ): Retrofit = factory.createRetrofit(config.baseUrl, client, json)
 
-
 //    temp one before change can be removed after auth is implemented
 // Temporary — replace with real bindings in :feature:auth
-@Provides
-@Singleton
-fun provideTokenStore(): TokenStore = object : TokenStore {
-    override fun getAccessToken(): String? = null
-    override fun getRefreshToken(): String? = null
-    override fun saveAuthTokens(token: AuthTokens) = Unit
-    override fun clearAuthTokens() = Unit
-    override fun onSessionExpired() = Unit
-}
+    @Provides
+    @Singleton
+    fun provideTokenStore(): TokenStore =
+        object : TokenStore {
+            override fun getAccessToken(): String? = null
+
+            override fun getRefreshToken(): String? = null
+
+            override fun saveAuthTokens(token: AuthTokens) = Unit
+
+            override fun clearAuthTokens() = Unit
+
+            override fun onSessionExpired() = Unit
+        }
 
     @Provides
     @Singleton
-    fun provideTokenRefresher(): TokenRefresher = object : TokenRefresher {
-        override fun refresh(refreshToken: String): Result<AuthTokens> =
-            Result.Error(AppError.Unknown(IllegalStateException("TokenRefresher not implemented yet")))
-    }
+    fun provideTokenRefresher(): TokenRefresher =
+        object : TokenRefresher {
+            override fun refresh(refreshToken: String): Result<AuthTokens> =
+                Result.Error(AppError.Unknown(IllegalStateException("TokenRefresher not implemented yet")))
+        }
 }

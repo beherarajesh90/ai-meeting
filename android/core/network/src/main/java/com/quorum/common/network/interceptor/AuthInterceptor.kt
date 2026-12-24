@@ -4,7 +4,9 @@ import com.quorum.common.network.auth.TokenStore
 import okhttp3.Interceptor
 import okhttp3.Response
 
-class AuthInterceptor(val tokenStore: TokenStore) : Interceptor {
+class AuthInterceptor(
+    val tokenStore: TokenStore,
+) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         if (request.url.encodedPath.isPublicUrl()) {
@@ -12,12 +14,15 @@ class AuthInterceptor(val tokenStore: TokenStore) : Interceptor {
         }
 
         val token = tokenStore.getAccessToken()
-        val updated = if (token.isNullOrBlank()) {
-            request
-        } else {
-            request.newBuilder().addHeader("Authorization", "Bearer $token")
-                .build()
-        }
+        val updated =
+            if (token.isNullOrBlank()) {
+                request
+            } else {
+                request
+                    .newBuilder()
+                    .addHeader("Authorization", "Bearer $token")
+                    .build()
+            }
         return chain.proceed(request = updated)
     }
 }
