@@ -1,4 +1,4 @@
-# 0003: Tokens, refresh rotation, rate limits and test database
+# 0004: Tokens, refresh rotation, rate limits and test database
 
 Status: accepted for M1. Owner: backend. The Android developer should read the refresh section, because it changes what the app has to do.
 

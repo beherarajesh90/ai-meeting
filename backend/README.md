@@ -29,7 +29,7 @@ Secrets have no defaults, so the app refuses to start without `LIVEKIT_API_KEY`,
 
 ## Check your work
 
-The API tests need PostgreSQL. Start it with `docker compose up -d postgres` in `infra/compose`. The tests create and migrate their own `quorum_test` database and never touch `quorum`. See [decision 0003](../docs/decisions/0003-auth-tokens-and-limits.md).
+The API tests need PostgreSQL. Start it with `docker compose up -d postgres` in `infra/compose`. The tests create and migrate their own `quorum_test` database and never touch `quorum`. See [decision 0004](../docs/decisions/0004-auth-tokens-and-limits.md).
 
 From the repo root:
 
