@@ -31,6 +31,7 @@ Related: [design doc](superpowers/specs/2026-12-22-ai-meeting-platform-design.md
 | M10 | Custom agents and memory | A user creates "Travel Planner", settles Goa dates and budget in one meeting, and a later meeting recalls them. Deleting the first meeting's data makes it forget them |
 | M11 | MCP tools | Travel Planner answers using an MCP read tool, a write tool runs only after approval, and the call continues with the MCP server stopped |
 | M12 | Hardening and demo | A polished demo script runs start to finish, and the stack runs on a VPS or demo host |
+| M13 | Agent library (future, after the first release) | One user publishes Travel Planner, a second user adds it to their catalog and uses it with empty memory of their own |
 
 Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push notifications for invitations.
 
@@ -146,7 +147,7 @@ Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push
 ## M5: First agent in the room
 
 ### Backend
-- [ ] Agent catalog, with the first agent migration already in the custom-agent shape (owner, instructions, voice id, tool grants, a config snapshot on `meeting_agents`) and the built-ins as seed rows. No memories table yet
+- [ ] Agent catalog, with the first agent migration already in the custom-agent shape (owner, a `visibility` column that starts as `private`, instructions, voice id, tool grants, a config snapshot on `meeting_agents`) and the built-ins as seed rows. No memories table yet
 - [ ] `meeting_agents` lifecycle and state machine
 - [ ] Explicit dispatch, hub start and persona connection, with status reporting
 - [ ] Control channel from the backend to the hub, chosen and recorded (server send-data or polling)
@@ -317,12 +318,35 @@ Design: [design doc, section 4.4](superpowers/specs/2026-12-22-ai-meeting-platfo
 - [ ] Short demo-mode toggle that makes the flow reliable on stage
 
 ### Both
-- [ ] Write the demo script, once the "what should a viewer see" question is answered
+- [ ] Write the demo script, once the "what should a viewer see" question is answered. Include the Travel Planner story: create it, use it with a tool, and have a later meeting recall it
 - [ ] Write the README setup steps so that a stranger can follow them
 - [ ] Record a demo
 
 ### Acceptance
 - [ ] The demo script runs end to end on real devices, the README steps work for someone new, and a recorded demo exists
+
+## M13: Agent library (future, after the first release)
+
+Design: [design doc, section 4.5](superpowers/specs/2026-12-22-ai-meeting-platform-design.md). Do not start this before M12 is done and both developers agree it is worth it. The list below is a first cut and will change.
+
+### Backend
+- [ ] Listings and versions: publishing freezes name, description, instructions, voice and tool keys. Memory is never included
+- [ ] Add a listing to your catalog as your own copy with empty memory, and the rule that only the person who has it can add it, as host
+- [ ] Update flow: a new version never reaches an installed copy until the user accepts it
+- [ ] Review before a listing appears, report and unpublish, and installed copies keep working with a notice
+- [ ] Checks at publish time: only tools the deployment offers, with risk labels shown on the listing
+- [ ] Tests, including that memory and account data never appear in a listing
+
+### Android
+- [ ] Library: browse, search, a listing page with instructions and tools with their risk labels
+- [ ] Publish flow with a warning that instructions become readable, and an unpublish action
+- [ ] Add to my catalog, and an update prompt that shows what changed
+- [ ] Notice on an installed copy whose listing was unpublished
+
+### Acceptance
+- [ ] One user publishes Travel Planner and a second user adds it to their catalog
+- [ ] The second user's copy starts with no memory and asks its own host before any write
+- [ ] The owner publishes a new version and the second user's copy does not change until they accept it
 
 ## How the load balances
 
@@ -334,6 +358,7 @@ Design: [design doc, section 4.4](superpowers/specs/2026-12-22-ai-meeting-platfo
 | M8 to M9 | Medium to heavy: history sync, notification approvals, offline reading | Heavy: orchestration, persistence, approval enforcement |
 | M10 to M11 | Medium to heavy: agent editor, pickers, memory screen, approval cards for tool results | Heavy: agent CRUD, memory job and deletion cascade, tool registry, MCP client |
 | M12 | Medium to heavy: benchmarks, release build, device matrix | Heavy: deployment and security |
+| M13 | Medium: library browse, publish and update screens | Medium to heavy: listings, versions, review and moderation |
 
 M4 is the one stretch where Android is lighter. Use it for design review of the transcript and approval screens, for performance groundwork on the call screen, and for the fake-agent script that both sides use. Both developers write the end-to-end acceptance scripts together.
 

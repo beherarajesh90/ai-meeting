@@ -8,4 +8,6 @@ The roadmap now has M10 (custom agents and memory) and M11 (MCP tools) after M9,
 
 Needs the project owner's agreement: agent memory notes outlive the 30 day transcript limit; custom agents are private to their owner, with no sharing; there are no user-typed MCP URLs and no per-user MCP credentials in version one; and other participants cannot see or delete notes that mention them (everyone is told an agent keeps notes, but only the owner reads them, and the host can remove them by deleting the meeting's data).
 
+A library where owners publish agents and others add them to their catalog is a later plan, M13 after hardening and demo, described in section 4.5. Only the groundwork is done now: a `visibility` column that starts as `private`, configuration always copied as a snapshot, and tool grants that name registry keys.
+
 If time runs short, cut in this order: MCP write tools, all of M11, voice previews, memory editing. Keep forgetting and the deletion cascade. If those cannot be finished, ship without memory.

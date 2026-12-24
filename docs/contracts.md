@@ -104,7 +104,7 @@ Rules for `join-token`: caller must be a member, the meeting must not be `ended`
 
 `meeting_agent`: `id`, `agent_id`, `name`, `status`, `identity`, `can_listen`, `can_speak`, `uses_memory`, `error`, `added_by`, `created_at`.
 
-Custom agents, tools, MCP and memory are Proposed and are built in M10 and M11. Until then only `GET /agents` (the built-in catalog) and the meeting routes exist. The design is in the [design doc, section 4.4](superpowers/specs/2026-12-22-ai-meeting-platform-design.md). Instructions are never sent to other participants. Memory text is private to the owner, but the join notice tells everyone that an agent keeps notes.
+Custom agents, tools, MCP and memory are Proposed and are built in M10 and M11. Until then only `GET /agents` (the built-in catalog) and the meeting routes exist. The design is in the [design doc, section 4.4](superpowers/specs/2026-12-22-ai-meeting-platform-design.md). The agent library (publish, browse, add to catalog) is a later plan in design doc section 4.5 and has no routes yet. Instructions are never sent to other participants. Memory text is private to the owner, but the join notice tells everyone that an agent keeps notes.
 
 ### Transcript and artifacts
 
