@@ -38,3 +38,6 @@ graphify-out/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Logs
+*.log

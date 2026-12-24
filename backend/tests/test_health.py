@@ -49,7 +49,7 @@ def test_ready_is_503_and_names_the_failing_dependency(failing: str) -> None:
     assert response.status_code == 503
     error = response.json()["error"]
     assert error["code"] == "dependency_unavailable"
-    assert error["request_id"] is None
+    assert error["request_id"]  # the middleware always assigns one
     assert error["details"]["checks"][failing] == "down"
 
 

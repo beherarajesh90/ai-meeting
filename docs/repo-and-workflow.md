@@ -140,7 +140,7 @@ Details of the shapes are in [contracts](contracts.md).
 |---|---|---|
 | `livekit` | SFU | Keys come from `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` in `.env` through `LIVEKIT_KEYS`, so the server and the backend always match. Config file mounted from `infra/compose/`. |
 | `postgres` | Database | Named volume. Published on host port 5433 (`POSTGRES_HOST_PORT`) so it does not clash with a PostgreSQL already on 5432. |
-| `backend` (compose profile) | FastAPI | Built from `backend/Dockerfile`, added in M1. Reads the same `.env`. Start with `docker compose --profile backend up`. |
+| `backend` (compose profile) | FastAPI | Built from `backend/Dockerfile`. Reads the same `.env`, applies migrations when it starts, and listens on port 8000 on every interface so phones can reach it. Start with `docker compose --profile backend up -d --build`. |
 
 Redis is not included. Nothing in the first release needs it (design doc, section 14).
 

@@ -36,6 +36,7 @@ jobs:
               - 'common/**'
               - 'contracts/**'
               - 'infra/**'
+              - '.dockerignore'
               - 'pyproject.toml'
               - 'uv.lock'
               - '.github/workflows/**'
@@ -54,6 +55,23 @@ jobs:
     needs: changes
     if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
+    # The API tests run against a real PostgreSQL and create their own quorum_test database.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: quorum
+          POSTGRES_PASSWORD: quorum
+          POSTGRES_DB: quorum
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U quorum -d quorum"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://quorum:quorum@127.0.0.1:5432/quorum_test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -64,6 +82,8 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy backend agents common
       - run: uv run pytest -q
+      # Proves the Dockerfile still builds. The image is not pushed anywhere.
+      - run: docker build -f backend/Dockerfile -t quorum-backend:ci .
 
   # Fails when the committed contracts/openapi.yaml differs from what the code produces.
   # The same check also runs inside the backend tests, so this job names the cause clearly.
