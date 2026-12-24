@@ -263,6 +263,7 @@ Design: [design doc, section 4.4](superpowers/specs/2026-12-22-ai-meeting-platfo
 ### Backend
 - [ ] Agent create, read, update and delete routes with limits, reserved names and alias checks (`409 agent_name_conflict`, `409 agent_in_use`)
 - [ ] Tool and voice catalogs, and voice preview clips made by a script
+- [ ] Per-user tool settings for built-in agents (`user_agent_settings`), applied to the snapshot when that user adds the agent, with core tools locked
 - [ ] Only the owner can add a custom agent, and only to a meeting they host
 - [ ] Memory job on agent removal and meeting end, reading the agent's active window of human speech and executed approvals
 - [ ] Memory routes: list, edit, forget one, forget all
@@ -273,6 +274,7 @@ Design: [design doc, section 4.4](superpowers/specs/2026-12-22-ai-meeting-platfo
 ### Android
 - [ ] Agents tab with your agents and the built-in ones, create and edit screens with validation and drafts
 - [ ] Voice picker with audio focus, and tool picker with risk labels
+- [ ] Tool settings screen for the built-in agents, with core tools shown as locked
 - [ ] Memory screen with edit, forget one and forget all
 - [ ] `use_memory` switch in the add-agent sheet, and the notices that say an agent keeps notes
 - [ ] Custom agent tile and an activity chip that shows when it recalls a note

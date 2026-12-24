@@ -92,6 +92,8 @@ Rules for `join-token`: caller must be a member, the meeting must not be `ended`
 | `GET /tools` | none | `{items: [tool]}`: `key`, `name`, `description`, `source` (`builtin` or `mcp`), `server_id`, `risk` (`read` or `write`), `available`. A `write` tool always asks the host first. |
 | `GET /mcp-servers` | none | `{items: [mcp_server]}`: `id`, `name`, `available`, `tool_keys`. Only servers on the deployment allowlist. There is no route to add one. |
 | `GET /voices` | none | `{items: [voice]}`: `id`, `name`, `description`, `preview_url` |
+| `GET /agents/{id}/settings` | none | `{tool_keys}`: the caller's extra tools for a built-in agent. `404` for a custom agent, whose tools are on the agent itself. |
+| `PUT /agents/{id}/settings` | `tool_keys` | `{tool_keys}`. Core tools cannot be removed, and the limit of 8 tools applies. Applies the next time the caller, as host, adds the agent. |
 | `GET /agents/{id}/memories` | none | `{items: [memory]}`, owner only: `id`, `kind`, `text`, `source_meeting_id`, `source_meeting_title`, `edited_at`, `created_at` |
 | `PATCH /agents/{id}/memories/{memory_id}` | `text` | `memory` |
 | `DELETE /agents/{id}/memories/{memory_id}` | none | `204` |
@@ -100,7 +102,7 @@ Rules for `join-token`: caller must be a member, the meeting must not be `ended`
 | `POST /meetings/{id}/agents` | `agent_id`, `use_memory` (optional, default true) | `202` with `meeting_agent` in status `requested`, or `200` with the existing row if that agent is already active. Host only. A custom agent can be added only by its owner. |
 | `DELETE /meetings/{id}/agents/{meeting_agent_id}` | none | `202`, host only, moves to `stopping` |
 
-`agent_definition`: `id`, `key` (null for custom agents), `name`, `aliases` (extra names the agent answers to), `description`, `instructions` (owner only), `voice_id`, `capabilities` (list of `listen` and `speak`), `tool_keys`, `requires_approval_for` (tool names, derived from the tools granted and their risk), `memory_enabled`, `owned_by_me`, `memory_count`.
+`agent_definition`: `id`, `key` (null for custom agents), `name`, `aliases` (extra names the agent answers to), `description`, `instructions` (owner only), `voice_id`, `capabilities` (list of `listen` and `speak`), `tool_keys` (for a built-in agent, its core tools), `my_tool_keys` (the caller's extra tools, built-in agents only), `requires_approval_for` (tool names, derived from the tools granted and their risk), `memory_enabled`, `owned_by_me`, `memory_count`.
 
 `meeting_agent`: `id`, `agent_id`, `name`, `status`, `identity`, `can_listen`, `can_speak`, `uses_memory`, `error`, `added_by`, `created_at`.
 

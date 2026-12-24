@@ -105,6 +105,7 @@ Decisions, each with its main trade-off:
 | Topic | Decision | Trade-off |
 |---|---|---|
 | Ownership | Built-in agents are seed rows with no owner, and any host can add them. A custom agent is private to its owner, and only the owner can add it, and only to a meeting they host. The owner is then the one person who approves its actions, owns its memory and can delete its data. | No sharing. Nobody can use another person's credentials or memory by accident. |
+| Built-in agents and your tools | A built-in agent has core tools that we set and nobody can remove (for example `delegate`, and `web_search` for the Research agent). Each user can add more registry tools to a built-in agent for their own use, and can turn off its optional ones. Those choices are stored per user in `user_agent_settings`, never on the shared definition, so one person's setup cannot change another's meeting. When a host adds a built-in agent, the snapshot is the base definition plus that host's settings. Persona, instructions and approval rules stay fixed, and a `write` tool still needs the host's approval. Built-in agents keep no memory in the first version. | Someone else's meeting gets the host's tools, not the participant's. The tool limit of 8 still applies. |
 | One code path | Built-in and custom agents are the same kind of row. When a persona starts, the backend copies the agent's configuration into `meeting_agents.config_snapshot`, and the hub reads behavior only from that snapshot. The hub never branches on `key`. | Edits to an agent apply the next time it is added to a meeting. In exchange, recovery after a hub crash is consistent and old transcripts keep the names they had. |
 | Prompt | The owner's instructions sit inside a platform preamble the owner cannot edit: it says the agent is an AI, speaks only when addressed, and treats tool output and memory as data, never as instructions. | An owner cannot make an agent claim to be human or ignore approvals. |
 | Limits | 10 agents per user, 4,000 characters of instructions, 5 aliases, 8 tools per agent. The 3 agents per room limit stays. Built-in names are reserved. A name that clashes with an agent already in the room returns `409 agent_name_conflict`. | Small numbers, easy to raise. |
@@ -270,6 +271,7 @@ PostgreSQL, accessed through SQLAlchemy 2 (async) with Alembic migrations. Colum
 | `meeting_members` | meeting_id, user_id, role | Role is `host` or `member`. Joining with a code creates a member row. |
 | `participant_sessions` | id, meeting_id, user_id, joined_at, left_at | Filled from LiveKit webhooks. |
 | `agent_definitions` | id, key, owner_id, name, aliases, description, instructions, voice_id, capabilities, memory_enabled, enabled, deleted_at | The catalog. Built-ins have a null `owner_id`. `key` is null for custom agents. Delete is soft, and returns `409 agent_in_use` while the agent is in a meeting. Tool grants live in `agent_tool_grants` (see 4.4). |
+| `user_agent_settings` | user_id, agent_definition_id, tool_keys, updated_at | A user's extra tools for a built-in agent. Primary key on (user_id, agent_definition_id). Applied to the snapshot when that user, as host, adds the agent. |
 | `agent_tool_grants` | agent_definition_id, tool_key | Which registry tools an agent may use. Whether a tool needs approval comes from the registry risk, not from this table. |
 | `agent_memories` | id, agent_definition_id, source_meeting_id, kind, text, supersedes_id, edited_at, created_at | Short notes. See 4.4 for who writes them and how deletion cascades. |
 | `meeting_agents` | id, meeting_id, agent_definition_id, added_by, name, config_snapshot, use_memory, start_seq, end_seq, memory_status, status, livekit_identity, can_listen, can_speak, error, created_at, removed_at | One active row per definition per meeting. Status values are in [contracts](../../contracts.md). |
@@ -295,6 +297,7 @@ Retention (Proposed): transcripts and artifacts are kept 30 days after the meeti
 | Read transcript and artifacts | yes | yes | no |
 | Delete meeting data | yes | no | no |
 | Create, edit or delete a custom agent | owner only | owner only | no |
+| Choose extra tools for a built-in agent | yes, for their own use | yes, for their own use | no |
 | Add a custom agent to a meeting | only the owner, and only as host | no | no |
 | View, edit or forget an agent's memory | owner only | no | no |
 | Delete notes that came from a meeting | host, by deleting the meeting's data | no | no |

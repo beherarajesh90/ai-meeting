@@ -38,6 +38,7 @@ The module tree, the layers inside each feature, the dependency rule and the mod
 | Agent catalog and add sheet | loading, list, adding, failed with retry | Host only. Members see agents but not the add button. A custom agent shows only to its owner. From M10 the sheet has a `use_memory` switch and a note when the agent keeps notes. |
 | Agents tab and agent detail (M10) | loading, empty, list, error, owner view | Your agents and the built-in ones. Only the owner sees `instructions`. |
 | Agent editor (M10) | idle, validation errors, saving, name conflict, over a limit | Name, aliases, instructions with a character count, voice, tools and memory. Keep a local draft. |
+| Built-in agent settings (M10) | loading, list, saving, over the tool limit | Core tools shown as locked. The user adds or removes their own extra tools, with risk labels. Applies the next time they add the agent. |
 | Voice picker (M10) | list, playing a preview, preview failed | Request audio focus for a preview and release it. |
 | Tool picker (M10, MCP in M11) | list, tool unavailable | Show the risk label from `GET /tools`. A `write` tool is shown as asking the host first, and cannot be changed. There is no field to type an MCP server address. |
 | Agent memory (M10) | loading, empty, list, editing, forgetting, error | Owner only. Edit, forget one, forget all. Each note shows the meeting it came from. |

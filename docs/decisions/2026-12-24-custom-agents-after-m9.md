@@ -10,4 +10,6 @@ Needs the project owner's agreement: agent memory notes outlive the 30 day trans
 
 A shared library of other people's agents was considered and dropped on 2026-12-24. Custom agents stay private to their owner.
 
+Built-in agents can use extra tools too. Each user picks them for their own use, stored per user and applied when that user adds the agent, so nobody can change a shared definition. Built-ins keep no memory in the first version.
+
 If time runs short, cut in this order: MCP write tools, all of M11, voice previews, memory editing. Keep forgetting and the deletion cascade. If those cannot be finished, ship without memory.
