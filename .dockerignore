@@ -1,0 +1,17 @@
+# Keeps the build context small and keeps secrets and local state out of every image.
+.git
+.venv
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+.remember
+.claude
+android
+docs
+infra
+**/.env
+**/.env.*
+!**/.env.example
+*.log
+**/tests

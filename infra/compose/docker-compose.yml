@@ -1,6 +1,6 @@
 # Local development stack. Run from this folder:
 #   docker compose up -d                       LiveKit and PostgreSQL
-#   docker compose --profile backend up -d     plus the backend, from M1
+#   docker compose --profile backend up -d --build   plus the backend API on port 8000
 name: quorum
 
 services:
@@ -34,6 +34,31 @@ services:
       - "7880:7880"
       - "7881:7881"
       - "7882:7882/udp"
+
+  # Only starts with --profile backend. Applies migrations on start, then serves the API.
+  backend:
+    profiles: ["backend"]
+    build:
+      context: ../..
+      dockerfile: backend/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Inside compose the database and LiveKit are reached by service name. The values in .env
+      # point at your laptop and would point at the container itself from in here.
+      APP_ENV: ${APP_ENV:-production}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-quorum}:${POSTGRES_PASSWORD:?copy .env.example to .env first}@postgres:5432/${POSTGRES_DB:-quorum}
+      LIVEKIT_URL_INTERNAL: ws://livekit:7880
+      LIVEKIT_URL_PUBLIC: ${LIVEKIT_URL_PUBLIC:?copy .env.example to .env}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:?copy .env.example to .env}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?copy .env.example to .env}
+      JWT_SECRET: ${JWT_SECRET:?copy .env.example to .env}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?copy .env.example to .env}
+    ports:
+      # Open on the LAN on purpose: phones call the API at http://<laptop LAN IP>:8000.
+      # Unlike PostgreSQL above, this is not bound to localhost. Use a trusted network.
+      - "${BACKEND_PORT:-8000}:8000"
 
 volumes:
   quorum-pgdata:
