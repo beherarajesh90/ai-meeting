@@ -31,11 +31,17 @@ The module tree, the layers inside each feature, the dependency rule and the mod
 | Sign in and sign up | idle, loading, field errors, wrong password, offline | Tokens go in encrypted storage. |
 | Home | loading, empty, list, error | Recent meetings from Room first, then refresh from the API. |
 | Create and join | idle, loading, invalid code, meeting ended, meeting full | Join accepts a typed code or a deep link carrying it. |
-| AI notice | shown before connecting when `ai_notice.transcription_active` is true | Remember the user's acknowledgement per meeting. |
+| AI notice | shown before connecting when `ai_notice.transcription_active` is true | Remember the user's acknowledgement per meeting. From M10 it also says which agents keep notes (`uses_memory`). |
 | Pre-join | camera and microphone preview, permission denied, permission granted | Ask for permissions here, at the point of use. |
 | Call | connecting, connected, reconnecting, poor network, disconnected, ended by host | The main screen. Details in section 4. |
 | Participant grid and list | humans and agents, speaking, muted, video off | Agents get an AI badge and a state label from `app.agent_state`. |
-| Agent catalog and add sheet | loading, list, adding, failed with retry | Host only. Members see agents but not the add button. |
+| Agent catalog and add sheet | loading, list, adding, failed with retry | Host only. Members see agents but not the add button. A custom agent shows only to its owner. From M10 the sheet has a `use_memory` switch and a note when the agent keeps notes. |
+| Agents tab and agent detail (M10) | loading, empty, list, error, owner view | Your agents and the built-in ones. Only the owner sees `instructions`. |
+| Agent editor (M10) | idle, validation errors, saving, name conflict, over a limit | Name, aliases, instructions with a character count, voice, tools and memory. Keep a local draft. |
+| Built-in agent settings (M10) | loading, list, saving, over the tool limit | Core tools shown as locked. The user adds or removes their own extra tools, with risk labels. Applies the next time they add the agent. |
+| Voice picker (M10) | list, playing a preview, preview failed | Request audio focus for a preview and release it. |
+| Tool picker (M10, MCP in M11) | list, tool unavailable | Show the risk label from `GET /tools`. A `write` tool is shown as asking the host first, and cannot be changed. There is no field to type an MCP server address. |
+| Agent memory (M10) | loading, empty, list, editing, forgetting, error | Owner only. Edit, forget one, forget all. Each note shows the meeting it came from. |
 | Agent tile | requested, starting, active, thinking, speaking, failed | A short activity line from `agent.activity`. |
 | Transcript | empty, live partial text, final lines, gap fetching | Newest line pinned. Speaker names and agent badges. |
 | Approval card | pending, deciding, approved, rejected, expired | Show the backend `summary` text only. |

@@ -161,7 +161,7 @@ This is where most first-day problems come from.
 5. Prefer a single UDP port for media in development instead of mapping the default range, which is large and awkward in Docker Desktop. One fixed UDP port is a documented option. If a UDP port range is set at the same time, the single port wins.
 6. Windows firewall: allow inbound TCP 7880 (signal), TCP 7881 (media over TCP) and the chosen UDP port, plus TCP 8000 for the API, for the private network profile.
 7. If media will not flow from containers on Windows even with the above, run the LiveKit server as a native Windows or WSL process during development and keep only PostgreSQL in Docker. Document whichever works in `infra/`.
-8. LAN tests do not prove NAT traversal. TURN and a public address are a deployment task (M10).
+8. LAN tests do not prove NAT traversal. TURN and a public address are a deployment task (M12).
 9. LiveKit has two addresses. Phones use `ws://<laptop LAN IP>:7880`. The backend and workers use `ws://localhost:7880` when running on the host, or `ws://livekit:7880` inside compose. Keep them as two settings (for example `LIVEKIT_URL_PUBLIC` and `LIVEKIT_URL_INTERNAL`). The `join-token` response always returns the public one.
 10. LiveKit sends webhooks to the backend. From inside the LiveKit container, a backend running on the host is reachable at `host.docker.internal` on Docker Desktop, and a backend in compose is reachable by its service name. Set the webhook URL in the LiveKit config to match. Verify the host name on your setup.
 
@@ -186,4 +186,4 @@ If this passes, milestone M2 is mostly unblocked on the Android side before the 
 
 ## 8. Deployment later (outside the first release)
 
-Move the same compose services to a VPS with a domain, TLS, a public IP and correct advertised address, firewall rules for the required TCP and UDP ports, TURN for restrictive networks, secret management, backups, monitoring and bandwidth limits. Do not assume a particular number of simultaneous video participants. Measure CPU, outbound bandwidth and packet loss first. This is milestone M10.
+Move the same compose services to a VPS with a domain, TLS, a public IP and correct advertised address, firewall rules for the required TCP and UDP ports, TURN for restrictive networks, secret management, backups, monitoring and bandwidth limits. Do not assume a particular number of simultaneous video participants. Measure CPU, outbound bandwidth and packet loss first. This is milestone M12.

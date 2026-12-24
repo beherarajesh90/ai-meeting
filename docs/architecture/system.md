@@ -67,7 +67,7 @@ Ports on a development machine (Proposed, check the LiveKit docs for your versio
 
 ## 3. Deployment views
 
-Local development is the default. A VPS comes in milestone M10.
+Local development is the default. A VPS comes in milestone M12.
 
 ```mermaid
 flowchart TB
@@ -90,7 +90,7 @@ Two LiveKit addresses are always kept apart (design doc and [repo and workflow](
 
 ```mermaid
 flowchart TB
-    subgraph VPS["VPS (M10)"]
+    subgraph VPS["VPS (M12)"]
         PROXY[Reverse proxy<br/>TLS for the API]
         BE[backend]
         PG[(postgres)]
