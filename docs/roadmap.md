@@ -57,11 +57,11 @@ Stretch items, only after M9: in-room chat, screen sharing, Google sign-in, push
 - [x] Write stub routes and examples for the auth and meetings routes, and export `contracts/openapi.yaml`
 
 ### Android
-- [ ] Install Android Studio, JDK 17 and the Android SDK
-- [ ] Create the Gradle project with the module list from the Android guide, the version catalog and a lint setup
-- [ ] Build and run it on a device or emulator before committing it
-- [ ] Add one passing unit test and one Compose preview
-- [ ] Choose the OpenAPI client generator, generate the client in a Gradle task, and record the decision in `docs/decisions/`
+- [x] Install Android Studio, JDK 17 and the Android SDK
+- [x] Create the Gradle project with the module list from the Android guide, the version catalog and a lint setup
+- [x] Build and run it on a device or emulator before committing it
+- [x] Add one passing unit test and one Compose preview
+- [x] Choose the OpenAPI client generator, generate the client in a Gradle task, and record the decision in `docs/decisions/`
 - [ ] Finish the first-day smoke test on two phones (steps 2 to 4 of the repo guide: LiveKit CLI tokens, both phones join, video and audio both ways, clean leave), against the compose stack
 
 ### Acceptance

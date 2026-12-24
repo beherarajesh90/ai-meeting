@@ -19,9 +19,17 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven("https://jitpack.io") {
+            content {
+                includeGroup("com.github.davidliu")
+            }
+        }
     }
 }
 
 rootProject.name = "Quorum"
 include(":app")
- 
+include(":core:common")
+include(":core:network")
+include(":core:designsystem")
+include(":core:livekit")
