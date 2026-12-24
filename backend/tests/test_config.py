@@ -21,7 +21,7 @@ def test_database_default_matches_the_compose_host_port() -> None:
         internal_service_token="t",
         app_env="dev",
     )
-    assert settings.database_url.endswith("localhost:5433/quorum")
+    assert settings.database_url.endswith("127.0.0.1:5433/quorum")
 
 
 GOOD: dict[str, Any] = {

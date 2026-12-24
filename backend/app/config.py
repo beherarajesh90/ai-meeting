@@ -13,7 +13,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
 
-    database_url: str = "postgresql+asyncpg://quorum:quorum@localhost:5433/quorum"
+    database_url: str = "postgresql+asyncpg://quorum:quorum@127.0.0.1:5433/quorum"
     livekit_url_internal: str = "ws://localhost:7880"
     livekit_url_public: str = "ws://localhost:7880"
     # No defaults for secrets: a missing value fails at startup instead of running
